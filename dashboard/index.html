@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayProof — agents pay only for delivered data</title>
+<style>
+  :root{--ink:#14213d;--paper:#faf8f2;--line:#d8d2c4;--green:#0c7a3e;--red:#b3261e;--amber:#9a6a00;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
+  main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:10px 0 12px;font-weight:700}
+  h1 .pay{color:var(--green)}
+  .lede{font-size:19px;max-width:42em;margin:0 0 28px}
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);margin:0 0 8px;background:#fff}
+  .strip div{padding:14px 16px;border-right:1px solid var(--line)}
+  .strip div:last-child{border-right:0}
+  .strip b{display:block;font-size:34px;line-height:1;font-family:var(--mono)}
+  .strip span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .accounting{font-family:var(--mono);font-size:13px;margin:0 0 36px}
+  h2{font-size:24px;margin:40px 0 12px;border-top:2px solid var(--ink);padding-top:18px}
+  .verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-top:6px solid var(--ink);padding:16px}
+  .card.delivered{border-top-color:var(--green)}
+  .card.refunded{border-top-color:var(--red)}
+  .card.expired{border-top-color:var(--amber)}
+  .card h3{margin:0 0 6px;font-family:var(--mono);font-size:20px;letter-spacing:.06em}
+  .card.delivered h3{color:var(--green)} .card.refunded h3{color:var(--red)} .card.expired h3{color:var(--amber)}
+  .card p{margin:0 0 10px;font-size:15px}
+  .mono{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .status{font-family:var(--mono);font-weight:700}
+  .s1{color:var(--green)} .s2{color:var(--red)} .s3{color:var(--amber)}
+  .selfcheck{background:#fff;border:2px solid var(--ink);padding:18px}
+  .badge{font-family:var(--mono);font-weight:700;padding:2px 10px;border:2px solid var(--ink)}
+  .badge.pass{background:var(--green);color:#fff;border-color:var(--green)}
+  .badge.fail{background:var(--red);color:#fff;border-color:var(--red)}
+  a{color:var(--ink)}
+  footer{margin-top:48px;font-family:var(--mono);font-size:12px}
+  @media(max-width:700px){.strip{grid-template-columns:repeat(2,1fr)}.verdicts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">PayProof // Stellar testnet // Soroban escrow</p>
+  <h1>Agents pay only for <span class="pay">delivered</span> data.</h1>
+  <p class="lede">One Soroban escrow contract locks a buyer agent's funds against the
+  SHA-256 hash of the promised payload. Match: the seller is paid. Mismatch or
+  silence past the deadline: the buyer is refunded. No trusted middleman decides.</p>
+
+  <section class="strip" aria-label="Measured numbers">
+    <div><b>1</b><span>Soroban contract</span></div>
+    <div><b>3</b><span>deterministic verdicts</span></div>
+    <div><b>0</b><span>trusted middlemen</span></div>
+    <div><b>7.2s</b><span>measured settlement</span></div>
+  </section>
+  <p class="accounting">Accounting: 3 escrows created = 1 delivered + 1 refunded + 1 expired + 0 pending. Zero unexplained.</p>
+
+  <h2>1. Three verdicts, live on testnet</h2>
+  <section class="verdicts">
+    <article class="card delivered">
+      <h3>DELIVERED</h3>
+      <p>Payload hash matched. Funds released to the seller.</p>
+      <p class="mono">escrow #1<br>tx <a href="https://stellar.expert/explorer/testnet/tx/38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b">38857aacf101…</a></p>
+    </article>
+    <article class="card refunded">
+      <h3>REFUNDED</h3>
+      <p>Payload hash did not match. Buyer refunded in the same call.</p>
+      <p class="mono">escrow #2<br>tx <a href="https://stellar.expert/explorer/testnet/tx/939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e">939bd231c397…</a></p>
+    </article>
+    <article class="card expired">
+      <h3>EXPIRED</h3>
+      <p>Deadline passed with no delivery. Anyone triggered the refund.</p>
+      <p class="mono">escrow #3<br>tx <a href="https://stellar.expert/explorer/testnet/tx/3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb">3b0d53cbfb91…</a></p>
+    </article>
+  </section>
+
+  <h2>2. Verify it yourself — hash self-check</h2>
+  <section class="selfcheck">
+    <p>Sample delivered payload: <span class="mono" id="payload">{"symbol":"XLM","price":"0.42","source":"payproof-demo"}</span></p>
+    <p>Hash locked in escrow #1:<br><span class="mono">103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd</span></p>
+    <p>Hash recomputed in your browser: <span class="mono" id="recomputed">computing…</span></p>
+    <p>Self-check <span class="badge" id="badge">…</span></p>
+  </section>
+
+  <h2>3. Escrow ledger (on-chain receipts)</h2>
+  <table>
+    <thead><tr><th>#</th><th>Verdict</th><th>Amount</th><th>Payload hash</th><th>Settlement tx</th></tr></thead>
+    <tbody id="ledger"></tbody>
+  </table>
+
+  <h2>4. Run it</h2>
+  <p>Contract: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T">CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T</a></span></p>
+  <p>Clone the repository, run <span class="mono">cargo test</span> for the three-verdict
+  test suite, then replay the verdicts on testnet with the script in the README.
+  Judges can verify every number on this page against the chain.</p>
+
+  <footer>PayProof — built during Stellar Hacks: Full Orbit. Testnet only; no real funds.</footer>
+</main>
+<script>
+const SAMPLE_PAYLOAD = "{\"symbol\":\"XLM\",\"price\":\"0.42\",\"source\":\"payproof-demo\"}";
+const SAMPLE_HASH = "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd";
+const LEDGER = [{"id": 1, "status": 1, "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd", "settle_tx": "38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b", "payload": "{\"symbol\":\"XLM\",\"price\":\"0.42\",\"source\":\"payproof-demo\"}", "amount": "1 XLM"}, {"id": 2, "status": 2, "payload_hash": "bfacdd2bf3c618be0279fa7260a6fc184dd2465dff228c7f7dc67aa19c165071", "settle_tx": "939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e", "amount": "1 XLM"}, {"id": 3, "status": 3, "payload_hash": "39275c3ab3d9a23ba5da76050be6cc0c2a5a31d6524262f7e2af080a90ec61d4", "settle_tx": "3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb", "amount": "1 XLM"}];
+const STATUS = {0:["PENDING",""],1:["DELIVERED","s1"],2:["REFUNDED","s2"],3:["EXPIRED","s3"]};
+document.getElementById("ledger").innerHTML = LEDGER.map(r => {
+  const [label, cls] = STATUS[r.status];
+  return `<tr><td>${r.id}</td><td class="status ${cls}">${label}</td><td>${r.amount}</td>` +
+    `<td class="mono">${r.payload_hash.slice(0,16)}…</td>` +
+    `<td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/${r.settle_tx}">${r.settle_tx.slice(0,12)}…</a></td></tr>`;
+}).join("");
+(async () => {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SAMPLE_PAYLOAD));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  document.getElementById("recomputed").textContent = hex;
+  const badge = document.getElementById("badge");
+  const ok = hex === SAMPLE_HASH;
+  badge.textContent = ok ? "PASS — bit-identical" : "FAIL";
+  badge.className = "badge " + (ok ? "pass" : "fail");
+})();
+</script>
+</body>
+</html>

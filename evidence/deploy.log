@@ -1,0 +1,15 @@
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 892c42b1fbc4bf9c81c2dd87a2ba33e8fa3ec657efb895c8dbc5fc2d0a1bc04d
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 633de80f363fe885bdc84545b86ebfc70ce07c1e73e381d37d463cb92ff133d1
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/633de80f363fe885bdc84545b86ebfc70ce07c1e73e381d37d463cb92ff133d1
+🔗 https://lab.stellar.org/r/testnet/contract/CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T
+✅ Deployed!

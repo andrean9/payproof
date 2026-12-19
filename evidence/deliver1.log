@@ -1,0 +1,12 @@
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T - Success - Event: Delivered (delivered), id: 1, amount: "10000000"

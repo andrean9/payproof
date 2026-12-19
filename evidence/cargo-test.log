@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/build/payproof/f950bd327f942d5e/out/payproof-f950bd327f942d5e)
+
+running 5 tests
+test test::invalid_create_is_rejected ... ok
+test test::settled_escrow_cannot_settle_twice ... ok
+test test::expired_deadline_refunds_buyer ... ok
+test test::delivered_releases_funds_to_seller ... ok
+test test::wrong_payload_refunds_buyer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

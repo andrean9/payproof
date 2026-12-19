@@ -1,0 +1,32 @@
+{
+  "network": "testnet",
+  "contract_id": "CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T",
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "buyer": "GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH",
+  "seller": "GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N",
+  "settle_seconds": 7.2,
+  "escrows": [
+    {
+      "id": 1,
+      "status": 1,
+      "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd",
+      "settle_tx": "38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b",
+      "payload": "{\"symbol\":\"XLM\",\"price\":\"0.42\",\"source\":\"payproof-demo\"}",
+      "amount": "1 XLM"
+    },
+    {
+      "id": 2,
+      "status": 2,
+      "payload_hash": "bfacdd2bf3c618be0279fa7260a6fc184dd2465dff228c7f7dc67aa19c165071",
+      "settle_tx": "939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e",
+      "amount": "1 XLM"
+    },
+    {
+      "id": 3,
+      "status": 3,
+      "payload_hash": "39275c3ab3d9a23ba5da76050be6cc0c2a5a31d6524262f7e2af080a90ec61d4",
+      "settle_tx": "3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb",
+      "amount": "1 XLM"
+    }
+  ]
+}
