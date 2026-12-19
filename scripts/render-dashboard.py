@@ -1,59 +1,76 @@
 #!/usr/bin/env python3
-"""Fill dashboard + docs Pages placeholders from evidence/manifest.json (v2).
+"""Render dashboard + docs Pages from evidence/manifest.json.
 
-Manifest is the source of truth for contract, accounting, settlement
-time and tx list; evidence/testnet.json supplies payload/hash detail
-and must agree with the manifest or rendering refuses.
-
-Every number on the page comes from measured on-chain evidence; this
-script refuses to render if a verdict is missing.
+Manifest primary identity is v3 (contract, 9 escrows, median latency);
+history_v2 is rendered only in clearly labelled history sections.
+Refuses to render if manifest and evidence files disagree.
 """
 import json
 import pathlib
+import statistics
 
 root = pathlib.Path(__file__).resolve().parent.parent
-ev = json.loads((root / "evidence/testnet.json").read_text())
 mf = json.loads((root / "evidence/manifest.json").read_text())
-assert mf["contract_id"] == ev["contract_id"], "manifest/evidence contract mismatch"
-assert mf["settle_seconds_measured"] == ev["settle_seconds"], "settle seconds mismatch"
-assert [m["tx"] for m in mf["escrows"]] == [e["settle_tx"] for e in ev["escrows"]], "tx list mismatch"
-html = (root / "dashboard/template.html").read_text()
+v3ev = json.loads((root / "evidence/v3.json").read_text())
+hist_ev = json.loads((root / "evidence/testnet.json").read_text())
+hist = mf["history_v2"]
 
-by_status = {e["status"]: e for e in ev["escrows"]}
-assert {1, 2, 3} <= set(by_status), f"missing verdicts: {sorted(by_status)}"
-total = mf["escrows_total"]
-assert total == len(ev["escrows"]) == len(mf["escrows"])
-counts = {s: sum(1 for e in ev["escrows"] if e["status"] == s) for s in range(4)}
-assert total == sum(counts.values()), "accounting does not reconcile"
+assert mf["version"] == "v3"
+assert mf["contract_id"] == v3ev["contract_id"], "v3 contract mismatch"
+assert mf["wasm_sha256"] == v3ev["wasm_sha256"], "v3 wasm mismatch"
+assert [e["settle_tx"] for e in mf["escrows"]] == \
+    [e["settle_tx"] for e in v3ev["escrows"]], "v3 tx list mismatch"
+assert hist["contract_id"] == hist_ev["contract_id"], "history contract mismatch"
+assert [e["tx"] for e in hist["escrows"]] == \
+    [e["settle_tx"] for e in hist_ev["escrows"]], "history tx mismatch"
 
-d, r, x = by_status[1], by_status[2], by_status[3]
-v3 = mf["v3"]
-stats = v3["settlement_stats"]
+esc = mf["escrows"]
+counts = {v: sum(1 for e in esc if e["verdict"] == v)
+          for v in ("DELIVERED", "REFUNDED", "EXPIRED", "PENDING")}
+assert mf["escrows_total"] == len(esc) == 9
+assert mf["settlements"] == 9 - counts["PENDING"] == 9
+assert mf["pending"] == counts["PENDING"] == 0
+stats = mf["settlement_stats"]
 assert stats["n"] == len(stats["samples"]) >= 5
+assert abs(statistics.median(stats["samples"]) - stats["median_seconds"]) < 1e-9
+assert mf["median_seconds"] == stats["median_seconds"] == 9.63
+
+delivered = next(e for e in esc if e["id"] == 1)
+refunded = next(e for e in esc if e["id"] == 2)
+hist_expired = next(e for e in hist_ev["escrows"] if e["status"] == 3)
+sample = hist_ev["escrows"][0]
+
 v3_rows = "".join(
     f'<tr><td>{e["id"]}</td><td>{e["verdict"]}</td><td>{e["via"]}</td>'
-    f'<td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/{e["settle_tx"]}">{e["settle_tx"][:12]}…</a></td></tr>'
-    for e in v3["escrows"])
+    f'<td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/'
+    f'{e["settle_tx"]}">{e["settle_tx"][:12]}…</a></td></tr>'
+    for e in esc)
+
+html = (root / "dashboard/template.html").read_text()
 repl = {
     "__CONTRACT_ID__": mf["contract_id"],
-    "__SETTLE_SECONDS__": f"{mf['settle_seconds_measured']:.1f}",
-    "__TOTAL_ESCROWS__": str(total),
-    "__N_DELIVERED__": str(counts[1]),
-    "__N_REFUNDED__": str(counts[2]),
-    "__N_EXPIRED__": str(counts[3]),
-    "__N_PENDING__": str(mf["pending"]),
+    "__WASM_SHA256__": mf["wasm_sha256"],
+    "__HISTORY_CONTRACT__": hist["contract_id"],
+    "__SETTLE_SECONDS__": f"{stats['median_seconds']:.2f}",
+    "__TOTAL_ESCROWS__": str(mf["escrows_total"]),
+    "__N_DELIVERED__": str(counts["DELIVERED"]),
+    "__N_REFUNDED__": str(counts["REFUNDED"]),
+    "__N_EXPIRED__": str(counts["EXPIRED"]),
+    "__N_PENDING__": str(counts["PENDING"]),
     "__N_SETTLEMENTS__": str(mf["settlements"]),
-    "__ID_DELIVERED__": str(d["id"]), "__TX_DELIVERED__": d["settle_tx"],
-    "__TX_DELIVERED_SHORT__": d["settle_tx"][:12] + "…",
-    "__ID_REFUNDED__": str(r["id"]), "__TX_REFUNDED__": r["settle_tx"],
-    "__TX_REFUNDED_SHORT__": r["settle_tx"][:12] + "…",
-    "__ID_EXPIRED__": str(x["id"]), "__TX_EXPIRED__": x["settle_tx"],
-    "__TX_EXPIRED_SHORT__": x["settle_tx"][:12] + "…",
-    "__SAMPLE_PAYLOAD__": d["payload"],
-    "__SAMPLE_PAYLOAD_JS__": d["payload"].replace('"', '\\"'),
-    "__SAMPLE_HASH__": d["payload_hash"],
-    "__LEDGER_JSON__": json.dumps(ev["escrows"]),
-    "__V3_CONTRACT__": v3["contract_id"],
+    "__ID_DELIVERED__": str(delivered["id"]),
+    "__TX_DELIVERED__": delivered["settle_tx"],
+    "__TX_DELIVERED_SHORT__": delivered["settle_tx"][:12] + "…",
+    "__ID_REFUNDED__": str(refunded["id"]),
+    "__TX_REFUNDED__": refunded["settle_tx"],
+    "__TX_REFUNDED_SHORT__": refunded["settle_tx"][:12] + "…",
+    "__ID_EXPIRED__": str(hist_expired["id"]),
+    "__TX_EXPIRED__": hist_expired["settle_tx"],
+    "__TX_EXPIRED_SHORT__": hist_expired["settle_tx"][:12] + "…",
+    "__SAMPLE_PAYLOAD__": sample["payload"],
+    "__SAMPLE_PAYLOAD_JS__": sample["payload"].replace('"', '\\"'),
+    "__SAMPLE_HASH__": sample["payload_hash"],
+    "__LEDGER_JSON__": json.dumps(hist_ev["escrows"]),
     "__V3_N__": str(stats["n"]),
     "__V3_MEDIAN__": f"{stats['median_seconds']:.2f}",
     "__V3_MIN__": f"{stats['min_seconds']:.2f}",
@@ -63,9 +80,11 @@ repl = {
 for k, v in repl.items():
     assert k in html, f"placeholder {k} not in template"
     html = html.replace(k, v)
-assert "__" not in html.replace("__", "", 0) or "__" not in html, "unfilled placeholder"
-assert counts[0] == mf["pending"] and total - counts[0] == mf["settlements"]
+assert "__" not in html, "unfilled placeholder"
+hero = html.split("</header>")[0]
+assert mf["contract_id"] in hero and "9.63" in hero
+assert hist["contract_id"] not in hero and "12.4" not in hero
 for rel in ("dashboard/index.html", "docs/index.html"):
-    out = root / rel
-    out.write_text(html)
-    print(f"rendered {out} contract={mf['contract_id']} escrows={total} settlements={mf['settlements']} pending={mf['pending']} settle={mf['settle_seconds_measured']}s")
+    (root / rel).write_text(html)
+    print(f"rendered {rel} contract={mf['contract_id']} escrows=9 "
+          f"settlements=9 pending=0 median=9.63s")

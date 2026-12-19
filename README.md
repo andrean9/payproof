@@ -79,6 +79,7 @@ restores it inside the settlement transaction. Tests cover all three.
   range 7.11–12.67s
   (confirm submit → confirmed via Stellar CLI, testnet)
 - Evidence dashboard: https://andrean9.github.io/payproof/
+- Video: https://youtu.be/5fMfkQdxA80 (v2 demo; v3 evidence is on the dashboard)
 - Raw evidence: `evidence/manifest.json`, `evidence/v3.json`,
   `evidence/agent-e2e-v3.log`. Re-verify against live chain state with
   `python3 scripts/verify_evidence.py`.
@@ -104,7 +105,7 @@ Prerequisites: Rust ≥ 1.84 (`rustup target add wasm32v1-none`), the
 Stellar CLI, Python 3.
 
 ```sh
-cargo test                                   # 24 contract tests
+cargo test                                   # 26 contract tests
 python3 -m unittest discover -s scripts -p 'test_*.py'  # AEAD/schema
 stellar contract build
 python3 scripts/agent_e2e_v3.py              # x402 + tamper + schema + latency

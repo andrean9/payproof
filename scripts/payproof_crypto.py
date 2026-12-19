@@ -70,36 +70,44 @@ def _poly1305_mac(key, msg):
     return ((acc + s) % (1 << 128)).to_bytes(16, "little")
 
 
-def _mac_data(ciphertext):
+def _mac_data(aad, ciphertext):
     def pad(b):
         return b"\x00" * ((16 - len(b) % 16) % 16)
-    return (AAD + pad(AAD) + ciphertext + pad(ciphertext)
-            + struct.pack("<Q", len(AAD))
+    return (aad + pad(aad) + ciphertext + pad(ciphertext)
+            + struct.pack("<Q", len(aad))
             + struct.pack("<Q", len(ciphertext)))
 
 
-def aead_encrypt(key, nonce, plain):
-    """Return sealed = ciphertext || Poly1305 tag."""
+def _aead_encrypt_with_aad(key, nonce, plain, aad):
     assert len(key) == 32 and len(nonce) == 12
     ct = _chacha_xor(key, nonce, plain)
     poly_key = _chacha_block(key, nonce, 0)[:32]
-    return ct + _poly1305_mac(poly_key, _mac_data(ct))
+    return ct + _poly1305_mac(poly_key, _mac_data(aad, ct))
 
 
-def aead_decrypt(key, nonce, sealed):
-    """Return plaintext, or None if the tag fails (tamper/wrong key)."""
+def aead_encrypt(key, nonce, plain):
+    """Return sealed = ciphertext || Poly1305 tag (AAD = payproof-v3)."""
+    return _aead_encrypt_with_aad(key, nonce, plain, AAD)
+
+
+def _aead_decrypt_with_aad(key, nonce, sealed, aad):
     assert len(key) == 32 and len(nonce) == 12
     if len(sealed) < TAG_LEN:
         return None
     ct, tag = sealed[:-TAG_LEN], sealed[-TAG_LEN:]
     poly_key = _chacha_block(key, nonce, 0)[:32]
-    expected = _poly1305_mac(poly_key, _mac_data(ct))
+    expected = _poly1305_mac(poly_key, _mac_data(aad, ct))
     diff = 0
     for a, b in zip(expected, tag):
         diff |= a ^ b
     if diff:
         return None
     return _chacha_xor(key, nonce, ct)
+
+
+def aead_decrypt(key, nonce, sealed):
+    """Return plaintext, or None if the tag fails (tamper/wrong key)."""
+    return _aead_decrypt_with_aad(key, nonce, sealed, AAD)
 
 
 # --- schema 1: JSON price report, real parse + required sane fields ---

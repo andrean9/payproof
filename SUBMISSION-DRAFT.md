@@ -39,7 +39,7 @@ on testnet; not a Coinbase facilitator integration.
 Storage TTL is managed on state-changing calls (escrow + instance extended
 past deadline + challenge window), `bump` re-extends permissionlessly, and
 archived entries auto-restore inside the settlement transaction
-(protocol 23). Covered by 24 contract tests plus Python AEAD/schema tests.
+(protocol 23). Covered by 26 contract tests plus Python AEAD/schema tests.
 
 Live v3 evidence: x402 DELIVERED, AEAD-tamper REFUNDED, schema-invalid
 REFUNDED, and 7 settlement samples with median

@@ -1,182 +1,235 @@
 {
-  "accounting": "5 = 1 delivered + 2 refunded + 1 expired + 1 pending",
-  "contract_id": "CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC",
+  "accounting": "9 = 7 delivered + 2 refunded + 0 expired + 0 pending",
+  "cipher": "ChaCha20-Poly1305 AEAD (RFC 8439), AAD payproof-v3",
+  "contract_id": "CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM",
   "dashboard": "https://andrean9.github.io/payproof/",
   "escrows": [
     {
+      "accept_tx": "0b27bf38ed7518de846824b518c9f84aa4e6efcbc04d220b8cf1a08099fffb19",
+      "deliver_tx": "33f46598eca888f6fcb29e1e62aee25817e7ca7a93cf74e90d5918a0a150c419",
       "event_topic": "delivered",
       "id": 1,
-      "ledger": 6325873,
-      "tx": "96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f",
-      "verdict": "DELIVERED"
+      "ledger": 6326470,
+      "payload_hash": "d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0",
+      "settle_seconds": 10.03,
+      "settle_tx": "227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671",
+      "tx": "227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671",
+      "verdict": "DELIVERED",
+      "via": "x402"
     },
     {
       "event_topic": "refunded",
       "id": 2,
-      "ledger": 6325879,
-      "tx": "7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124",
+      "ledger": 6326478,
+      "payload_hash": "d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0",
+      "settle_tx": "c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9",
+      "tx": "c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9",
       "verdict": "REFUNDED",
-      "via": "wrong-key"
-    },
-    {
-      "event_topic": "expired",
-      "id": 3,
-      "ledger": 6325891,
-      "tx": "1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396",
-      "verdict": "EXPIRED"
+      "via": "aead-tamper-dispute"
     },
     {
       "event_topic": "refunded",
-      "id": 4,
-      "ledger": 6325899,
-      "tx": "73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785",
+      "id": 3,
+      "ledger": 6326486,
+      "payload_hash": "7bdd02c92bc43e9449c2674e25d2ce245c800bebe9c36fb8ca68dc7be8ce87a3",
+      "settle_tx": "67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c",
+      "tx": "67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c",
       "verdict": "REFUNDED",
-      "via": "dispute-fraud"
+      "via": "schema-invalid-dispute"
     },
     {
-      "deadline_days": 30,
-      "deadline_unix": 1800244982,
-      "event_topic": null,
+      "event_topic": "delivered",
+      "id": 4,
+      "ledger": 6326494,
+      "payload_hash": "59d1ac1288460a7fae9c4d017c6f98ed119c980a68475bd9d034aed4adaf76c9",
+      "settle_seconds": 12.67,
+      "settle_tx": "d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8",
+      "tx": "d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8",
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample"
+    },
+    {
+      "event_topic": "delivered",
       "id": 5,
-      "ledger": 6325905,
-      "tx": "504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7",
-      "verdict": "PENDING",
-      "via": "bump-ttl"
+      "ledger": 6326502,
+      "payload_hash": "4d90774a240ae4fc7e17c8ac4a0fa48639874c6af2302e44588ffa300e483d48",
+      "settle_seconds": 9.63,
+      "settle_tx": "a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc",
+      "tx": "a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc",
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample"
+    },
+    {
+      "event_topic": "delivered",
+      "id": 6,
+      "ledger": 6326510,
+      "payload_hash": "9c0498da7081ae507d057720e9df47f77c1d19507780d44b384e6da67d437480",
+      "settle_seconds": 7.59,
+      "settle_tx": "05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2",
+      "tx": "05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2",
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample"
+    },
+    {
+      "event_topic": "delivered",
+      "id": 7,
+      "ledger": 6326518,
+      "payload_hash": "e458d072bd05bb7ea4d9d14c67e04e2153c018f92eac1140f84babdad1b0ae22",
+      "settle_seconds": 9.85,
+      "settle_tx": "8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9",
+      "tx": "8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9",
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample"
+    },
+    {
+      "event_topic": "delivered",
+      "id": 8,
+      "ledger": 6326526,
+      "payload_hash": "0f90b1eefaba7e10588d18f30853265e2702ccb118cf62f46f1793f6bc098fd9",
+      "settle_seconds": 7.66,
+      "settle_tx": "3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447",
+      "tx": "3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447",
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample"
+    },
+    {
+      "event_topic": "delivered",
+      "id": 9,
+      "ledger": 6326534,
+      "payload_hash": "5355f1e3b8370573da7062a3d07f95661e12ce96b65e8793569fc351643a0f8e",
+      "settle_seconds": 7.11,
+      "settle_tx": "14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078",
+      "tx": "14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078",
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample"
     }
   ],
-  "escrows_total": 5,
-  "honest_limits": {
-    "cipher": "v3 ChaCha20-Poly1305 AEAD; v2 evidence below used a demo XOR cipher and is kept as history",
-    "market": "no external users yet; no head-to-head benchmark yet",
-    "schema": "v3 schema 1 full JSON parse + required-field sanity; still does not judge data truth"
-  },
-  "network": "stellar-testnet",
-  "pending": 1,
-  "project": "PayProof",
-  "repository": "https://github.com/andrean9/payproof",
-  "settle_seconds_measured": 12.4,
-  "settlements": 4,
-  "source_commit": "7ad0bc5c877030074eaeb2c91918bdb4ab40fdfe",
-  "ttl_evidence": {
-    "counter_on_instance": 5,
-    "escrow_id": 5,
-    "escrow_live_until_ledger": 6862267,
-    "instance_live_until_ledger": 6862267,
-    "note": "liveUntilLedgerSeq read directly from Soroban RPC getLedgerEntries; verifier re-reads it live and requires >= 30 days of ledgers remaining for escrow #5 and the contract instance",
-    "wasm_code_live_until_ledger": 6862267
-  },
-  "v3": {
-    "cipher": "ChaCha20-Poly1305 AEAD (RFC 8439), AAD payproof-v3",
-    "contract_id": "CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM",
+  "escrows_total": 9,
+  "history_v2": {
+    "accounting": "5 = 1 delivered + 2 refunded + 1 expired + 1 pending",
+    "cipher": "demo XOR cipher (superseded by v3 ChaCha20-Poly1305 AEAD)",
+    "contract_id": "CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC",
     "escrows": [
       {
-        "accept_tx": "0b27bf38ed7518de846824b518c9f84aa4e6efcbc04d220b8cf1a08099fffb19",
-        "deliver_tx": "33f46598eca888f6fcb29e1e62aee25817e7ca7a93cf74e90d5918a0a150c419",
+        "event_topic": "delivered",
         "id": 1,
-        "payload_hash": "d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0",
-        "settle_seconds": 10.03,
-        "settle_tx": "227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671",
-        "verdict": "DELIVERED",
-        "via": "x402"
+        "ledger": 6325873,
+        "tx": "96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f",
+        "verdict": "DELIVERED"
       },
       {
+        "event_topic": "refunded",
         "id": 2,
-        "payload_hash": "d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0",
-        "settle_tx": "c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9",
+        "ledger": 6325879,
+        "tx": "7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124",
         "verdict": "REFUNDED",
-        "via": "aead-tamper-dispute"
+        "via": "wrong-key"
       },
       {
+        "event_topic": "expired",
         "id": 3,
-        "payload_hash": "7bdd02c92bc43e9449c2674e25d2ce245c800bebe9c36fb8ca68dc7be8ce87a3",
-        "settle_tx": "67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c",
-        "verdict": "REFUNDED",
-        "via": "schema-invalid-dispute"
+        "ledger": 6325891,
+        "tx": "1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396",
+        "verdict": "EXPIRED"
       },
       {
+        "event_topic": "refunded",
         "id": 4,
-        "payload_hash": "59d1ac1288460a7fae9c4d017c6f98ed119c980a68475bd9d034aed4adaf76c9",
-        "settle_seconds": 12.67,
-        "settle_tx": "d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8",
-        "verdict": "DELIVERED",
-        "via": "agent-latency-sample"
+        "ledger": 6325899,
+        "tx": "73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785",
+        "verdict": "REFUNDED",
+        "via": "dispute-fraud"
       },
       {
+        "deadline_days": 30,
+        "deadline_unix": 1800244982,
+        "event_topic": null,
         "id": 5,
-        "payload_hash": "4d90774a240ae4fc7e17c8ac4a0fa48639874c6af2302e44588ffa300e483d48",
-        "settle_seconds": 9.63,
-        "settle_tx": "a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc",
-        "verdict": "DELIVERED",
-        "via": "agent-latency-sample"
-      },
-      {
-        "id": 6,
-        "payload_hash": "9c0498da7081ae507d057720e9df47f77c1d19507780d44b384e6da67d437480",
-        "settle_seconds": 7.59,
-        "settle_tx": "05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2",
-        "verdict": "DELIVERED",
-        "via": "agent-latency-sample"
-      },
-      {
-        "id": 7,
-        "payload_hash": "e458d072bd05bb7ea4d9d14c67e04e2153c018f92eac1140f84babdad1b0ae22",
-        "settle_seconds": 9.85,
-        "settle_tx": "8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9",
-        "verdict": "DELIVERED",
-        "via": "agent-latency-sample"
-      },
-      {
-        "id": 8,
-        "payload_hash": "0f90b1eefaba7e10588d18f30853265e2702ccb118cf62f46f1793f6bc098fd9",
-        "settle_seconds": 7.66,
-        "settle_tx": "3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447",
-        "verdict": "DELIVERED",
-        "via": "agent-latency-sample"
-      },
-      {
-        "id": 9,
-        "payload_hash": "5355f1e3b8370573da7062a3d07f95661e12ce96b65e8793569fc351643a0f8e",
-        "settle_seconds": 7.11,
-        "settle_tx": "14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078",
-        "verdict": "DELIVERED",
-        "via": "agent-latency-sample"
+        "ledger": 6325905,
+        "tx": "504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7",
+        "verdict": "PENDING",
+        "via": "bump-ttl"
       }
     ],
-    "honest_limits": [
-      "no external users yet",
-      "no head-to-head benchmark vs OrbitGuard/Tollbooth",
-      "hash+schema do not prove data truth"
-    ],
-    "schema": "schema 1 full JSON parse + required symbol/price/source sanity, enforced in contract dispute",
-    "settlement_stats": {
-      "max_seconds": 12.67,
-      "median_seconds": 9.63,
-      "method": "confirm submit -> confirmed via Stellar CLI, per sample, testnet",
-      "min_seconds": 7.11,
-      "n": 7,
-      "samples": [
-        10.03,
-        12.67,
-        9.63,
-        7.59,
-        9.85,
-        7.66,
-        7.11
-      ]
+    "escrows_total": 5,
+    "label": "history \u2014 superseded by v3; not current metrics",
+    "pending": 1,
+    "schema": "shape-only check (superseded by v3 schema parser)",
+    "settle_seconds_measured": 12.4,
+    "settlements": 4,
+    "source_commit": "7ad0bc5c877030074eaeb2c91918bdb4ab40fdfe",
+    "ttl_evidence": {
+      "counter_on_instance": 5,
+      "escrow_id": 5,
+      "escrow_live_until_ledger": 6862267,
+      "instance_live_until_ledger": 6862267,
+      "note": "liveUntilLedgerSeq read directly from Soroban RPC getLedgerEntries; verifier re-reads it live and requires >= 30 days of ledgers remaining for escrow #5 and the contract instance",
+      "wasm_code_live_until_ledger": 6862267
     },
-    "tests": "24 cargo tests + 4 python crypto/schema tests",
-    "wasm_sha256": "c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c",
-    "x402": {
-      "facilitator": "none; self-verified on-chain, not Coinbase facilitator compatible",
-      "network": "stellar:testnet",
-      "scheme": "exact + payproof escrow extension",
-      "transcript_steps": [
-        "402-challenge",
-        "payment-retry",
-        "resource-delivered"
-      ]
-    }
+    "wasm_sha256": "1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998"
+  },
+  "honest_limits": {
+    "data_truth": "hash+schema do not prove data truth",
+    "market": "no external users yet; no head-to-head benchmark yet",
+    "x402": "self-verified on testnet; not a Coinbase facilitator integration"
+  },
+  "median_seconds": 9.63,
+  "network": "stellar-testnet",
+  "pending": 0,
+  "project": "PayProof",
+  "repository": "https://github.com/andrean9/payproof",
+  "schema": "schema 1 full JSON parse + required symbol/price/source sanity, enforced in contract dispute",
+  "settlement_stats": {
+    "max_seconds": 12.67,
+    "median_seconds": 9.63,
+    "method": "confirm submit -> confirmed via Stellar CLI, per sample, testnet",
+    "min_seconds": 7.11,
+    "n": 7,
+    "samples": [
+      10.03,
+      12.67,
+      9.63,
+      7.59,
+      9.85,
+      7.66,
+      7.11
+    ]
+  },
+  "settlements": 9,
+  "source_commit": "e78d4599279e88e0c6d95743b3cf2e5b4c2a2c5c",
+  "tests": "26 cargo tests + 6 python crypto/schema tests (full RFC 8439 AEAD vector + Rust/Python differential vector)",
+  "ttl_evidence": {
+    "counter_on_instance": 9,
+    "escrow_live_until_ledger": {
+      "1": 6447423,
+      "2": 6447431,
+      "3": 6447439,
+      "4": 6447447,
+      "5": 6447455,
+      "6": 6447463,
+      "7": 6447471,
+      "8": 6447479,
+      "9": 6447487
+    },
+    "instance_live_until_ledger": 6447421,
+    "note": "liveUntilLedgerSeq read directly from Soroban RPC getLedgerEntries; verifier re-reads live",
+    "wasm_code_live_until_ledger": 6447419
   },
   "verify": "python3 scripts/verify_evidence.py",
-  "wasm_sha256": "1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998"
+  "version": "v3",
+  "video": {
+    "label": "v2 demo; v3 evidence is on the dashboard",
+    "url": "https://youtu.be/5fMfkQdxA80"
+  },
+  "wasm_sha256": "c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c",
+  "x402": {
+    "facilitator": "none; self-verified on-chain, not Coinbase facilitator compatible",
+    "network": "stellar:testnet",
+    "scheme": "exact + payproof escrow extension",
+    "transcript_steps": [
+      "402-challenge",
+      "payment-retry",
+      "resource-delivered"
+    ]
+  }
 }

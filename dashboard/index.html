@@ -146,10 +146,11 @@
         against it. The payload stays encrypted off-chain — only the key is revealed.
         <b>Delivered as committed: the seller is paid. Fraud, wrong key, or silence:
         the buyer is refunded.</b> No trusted middleman decides.</p>
-        <p class="accounting">Accounting: 5 escrows created =
-          4 settlements (1 delivered +
-          2 refunded + 1 expired)
-          + 1 pending. <b>Zero unexplained.</b></p>
+        <p class="accounting">Accounting: 9 escrows created =
+          9 settlements (7 delivered +
+          2 refunded + 0 expired)
+          + 0 pending. <b>Zero unexplained.</b></p>
+        <p class="mono">Contract v3: <a href="https://stellar.expert/explorer/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM">CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM</a></p>
       </div>
 
       <div class="vault-wrap" aria-hidden="true">
@@ -174,45 +175,57 @@
       <div><b>1</b><span>Soroban contract</span></div>
       <div><b>3</b><span>deterministic verdicts</span></div>
       <div><b>0</b><span>trusted middlemen</span></div>
-      <div><b>12.4s</b><span>measured settlement</span></div>
+      <div><b>9.63s</b><span>median settlement, 7 samples</span></div>
     </section>
 
     <section class="verdicts" aria-label="Three verdicts, live on testnet">
       <article class="card delivered">
         <h3>DELIVERED</h3>
-        <p>Key revealed, buyer decrypted off-chain and confirmed. Funds released.</p>
-        <p class="mono">escrow #1<br>tx <a href="https://stellar.expert/explorer/testnet/tx/96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f">96b3463115d9…</a></p>
+        <p>v3 x402: key revealed, buyer decrypted off-chain and confirmed. Funds released.</p>
+        <p class="mono">escrow #1<br>tx <a href="https://stellar.expert/explorer/testnet/tx/227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671">227c15cc583e…</a></p>
       </article>
       <article class="card refunded">
         <h3>REFUNDED</h3>
-        <p>Wrong key refunded instantly; a fraud payload was caught by on-chain dispute.</p>
-        <p class="mono">escrow #4<br>tx <a href="https://stellar.expert/explorer/testnet/tx/73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785">73aa5137c079…</a></p>
+        <p>v3: tampered ciphertext failed the AEAD tag in on-chain dispute. Buyer refunded.</p>
+        <p class="mono">escrow #2<br>tx <a href="https://stellar.expert/explorer/testnet/tx/c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9">c7bb05e80a3d…</a></p>
       </article>
       <article class="card expired">
         <h3>EXPIRED</h3>
-        <p>Deadline passed with no delivery. Anyone triggered the refund.</p>
-        <p class="mono">escrow #3<br>tx <a href="https://stellar.expert/explorer/testnet/tx/1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396">1579bb16cdaf…</a></p>
+        <p>History (v2): deadline passed with no delivery. Anyone triggered the refund.</p>
+        <p class="mono">history v2 escrow #3<br>tx <a href="https://stellar.expert/explorer/testnet/tx/1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396">1579bb16cdaf…</a></p>
       </article>
     </section>
   </div>
 </header>
 
 <main>
-  <h2>1. Verify it yourself — hash self-check</h2>
+  <h2>1. v3 escrow ledger — 9 transactions, primary evidence</h2>
+  <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM">CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM</a></span><br>
+  WASM SHA-256: <span class="mono">c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c</span></p>
+  <table>
+    <thead><tr><th>#</th><th>Verdict</th><th>Via</th><th>Settlement tx</th></tr></thead>
+    <tbody><tr><td>1</td><td>DELIVERED</td><td>x402</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671">227c15cc583e…</a></td></tr><tr><td>2</td><td>REFUNDED</td><td>aead-tamper-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9">c7bb05e80a3d…</a></td></tr><tr><td>3</td><td>REFUNDED</td><td>schema-invalid-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c">67608ce1faea…</a></td></tr><tr><td>4</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8">d378ed7b855f…</a></td></tr><tr><td>5</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc">a3c9a49685ba…</a></td></tr><tr><td>6</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2">05326bfe4068…</a></td></tr><tr><td>7</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9">8fa6b9af4528…</a></td></tr><tr><td>8</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447">3d757e23a9c6…</a></td></tr><tr><td>9</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078">14bb9f6dfa1a…</a></td></tr></tbody>
+  </table>
+
+  <h2>2. Verify it yourself — hash self-check (history v2 sample)</h2>
   <section class="selfcheck">
-    <p>Sample delivered payload: <span class="mono" id="payload">{"symbol":"XLM","price":"0.42","source":"payproof-demo"}</span></p>
-    <p>Hash locked in escrow #1:<br><span class="mono">103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd</span></p>
+    <p>History v2 sample delivered payload: <span class="mono" id="payload">{"symbol":"XLM","price":"0.42","source":"payproof-demo"}</span></p>
+    <p>Hash locked in history v2 escrow #1:<br><span class="mono">103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd</span></p>
     <p>Hash recomputed in your browser: <span class="mono" id="recomputed">computing…</span></p>
     <p>Self-check <span class="badge" id="badge">…</span></p>
   </section>
 
-  <h2>2. Escrow ledger (on-chain receipts)</h2>
+  <h2>History — v2 escrow ledger (5 escrows, superseded)</h2>
+  <p>History only, not current metrics: contract v2
+  <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC">CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC</a></span>,
+  5 escrows = 4 settlements + 1 pending, 12.4s single sample, demo XOR cipher
+  and shape-only schema check, both superseded by v3.</p>
   <table>
     <thead><tr><th>#</th><th>Verdict</th><th>Amount</th><th>Payload hash</th><th>Settlement tx</th></tr></thead>
     <tbody id="ledger"></tbody>
   </table>
 
-  <h2>3. Privacy, validation, TTL — the audit fixes</h2>
+  <h2>3. Privacy, validation, TTL — the audit fixes (v3)</h2>
   <p><b>Privacy:</b> plaintext never touches the chain. The seller encrypts off-chain
   with <b>ChaCha20-Poly1305 AEAD</b> (RFC 8439); the contract itself verifies the
   Poly1305 tag during a dispute, so a tampered ciphertext refunds the buyer.
@@ -230,10 +243,9 @@
   <p><b>TTL:</b> every call extends escrow + instance storage past deadline + challenge
   window, <span class="mono">bump</span> re-extends permissionlessly, and archived
   entries auto-restore inside the settlement transaction (protocol 23). All three
-  paths are covered by the 24-test suite.</p>
+  paths are covered by the 26-test suite.</p>
 
-  <h2>4. v3 — AEAD, x402, schema parser, latency samples</h2>
-  <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM">CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM</a></span></p>
+  <h2>4. x402 adaptor and settlement latency (v3)</h2>
   <p><b>x402:</b> HTTP 402 challenge (<span class="mono">PAYMENT-REQUIRED</span>) →
   escrow accept → <span class="mono">PAYMENT-SIGNATURE</span> retry → server verifies
   the accept tx on-chain, reveals the AEAD key, returns the sealed payload with
@@ -242,19 +254,16 @@
   Stellar testnet; not a Coinbase facilitator integration.</p>
   <p><b>Settlement latency:</b> 7 samples, median 9.63s,
   range 7.11–12.67s (confirm submit → confirmed, testnet).</p>
-  <table>
-    <thead><tr><th>#</th><th>Verdict</th><th>Via</th><th>Settlement tx</th></tr></thead>
-    <tbody><tr><td>1</td><td>DELIVERED</td><td>x402</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671">227c15cc583e…</a></td></tr><tr><td>2</td><td>REFUNDED</td><td>aead-tamper-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9">c7bb05e80a3d…</a></td></tr><tr><td>3</td><td>REFUNDED</td><td>schema-invalid-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c">67608ce1faea…</a></td></tr><tr><td>4</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8">d378ed7b855f…</a></td></tr><tr><td>5</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc">a3c9a49685ba…</a></td></tr><tr><td>6</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2">05326bfe4068…</a></td></tr><tr><td>7</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9">8fa6b9af4528…</a></td></tr><tr><td>8</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447">3d757e23a9c6…</a></td></tr><tr><td>9</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078">14bb9f6dfa1a…</a></td></tr></tbody>
-  </table>
   <p>Honest limits: no external users yet, no head-to-head benchmark against
-  OrbitGuard/Tollbooth yet, hash + schema do not prove data truth. The v2 ledger
-  above is kept as history; its demo cipher is superseded by v3 AEAD.</p>
+  OrbitGuard/Tollbooth yet, hash + schema do not prove data truth.</p>
 
   <h2>5. Run it</h2>
-  <p>Contract: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC">CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC</a></span></p>
-  <p>Clone the repository, run <span class="mono">cargo test</span> for the 24-test
+  <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM">CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM</a></span></p>
+  <p>Clone the repository, run <span class="mono">cargo test</span> for the 26-test
   adversarial suite, then replay the agent flow on testnet with the script in the README.
   Judges can verify every number on this page against the chain.</p>
+  <p>Video: <a href="https://youtu.be/5fMfkQdxA80">demo video</a> — v2 demo;
+  v3 evidence is on this dashboard.</p>
 
   <footer>PayProof — built during Stellar Hacks: Full Orbit. Testnet only; no real funds.</footer>
 </main>

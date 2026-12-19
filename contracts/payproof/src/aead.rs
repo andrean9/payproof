@@ -261,6 +261,52 @@ pub fn decrypt(
 }
 
 #[cfg(test)]
+fn encrypt_with_aad(
+    key: &[u8; 32],
+    nonce: &[u8; 12],
+    plain: &[u8],
+    aad: &[u8],
+) -> ([u8; MAX_PLAIN + TAG_LEN], usize) {
+    let mut out = [0u8; MAX_PLAIN + TAG_LEN];
+    chacha_xor(key, nonce, plain, &mut out[..plain.len()]);
+    let poly_key_full = chacha_block(key, nonce, 0);
+    let mut poly_key = [0u8; 32];
+    poly_key.copy_from_slice(&poly_key_full[..32]);
+    let (buf, n) = mac_data(aad, &out[..plain.len()]);
+    let tag = poly1305_mac(&poly_key, &buf[..n]);
+    out[plain.len()..plain.len() + TAG_LEN].copy_from_slice(&tag);
+    (out, plain.len() + TAG_LEN)
+}
+
+#[cfg(test)]
+fn decrypt_with_aad(
+    key: &[u8; 32],
+    nonce: &[u8; 12],
+    sealed: &[u8],
+    aad: &[u8],
+) -> Option<([u8; MAX_PLAIN], usize)> {
+    if sealed.len() < TAG_LEN || sealed.len() > MAX_PLAIN + TAG_LEN {
+        return None;
+    }
+    let (ct, tag) = sealed.split_at(sealed.len() - TAG_LEN);
+    let poly_key_full = chacha_block(key, nonce, 0);
+    let mut poly_key = [0u8; 32];
+    poly_key.copy_from_slice(&poly_key_full[..32]);
+    let (buf, n) = mac_data(aad, ct);
+    let expected = poly1305_mac(&poly_key, &buf[..n]);
+    let mut diff: u8 = 0;
+    for i in 0..TAG_LEN {
+        diff |= expected[i] ^ tag[i];
+    }
+    if diff != 0 {
+        return None;
+    }
+    let mut out = [0u8; MAX_PLAIN];
+    chacha_xor(key, nonce, ct, &mut out[..ct.len()]);
+    Some((out, ct.len()))
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -275,11 +321,62 @@ mod tests {
         out
     }
 
+    fn unhex<const N: usize>(s: &str) -> [u8; N] {
+        assert_eq!(s.len(), N * 2);
+        let bytes = s.as_bytes();
+        let mut out = [0u8; N];
+        for i in 0..N {
+            let hi = (bytes[2 * i] as char).to_digit(16).unwrap() as u8;
+            let lo = (bytes[2 * i + 1] as char).to_digit(16).unwrap() as u8;
+            out[i] = (hi << 4) | lo;
+        }
+        out
+    }
+
     #[test]
-    fn rfc8439_aead_vector() {
-        // RFC 8439 section A.5 test vector (AAD differs there, so use
-        // the Poly1305 one-time-auth vector from section 2.5.2 and a
-        // ChaCha block vector from section A.1 instead).
+    fn rfc8439_full_aead_vector() {
+        // RFC 8439 section 2.8.2 AEAD_CHACHA20_POLY1305 vector.
+        let key: [u8; 32] = unhex(
+            "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+        );
+        let nonce: [u8; 12] = unhex("070000004041424344454647");
+        let aad: [u8; 12] = unhex("50515253c0c1c2c3c4c5c6c7");
+        let plain = b"Ladies and Gentlemen of the class of '99: If I could \
+                      offer you only one tip for the future, sunscreen \
+                      would be it.";
+        let (sealed, n) = encrypt_with_aad(&key, &nonce, plain, &aad);
+        let expected: [u8; 130] = unhex(concat!(
+            "d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee",
+            "62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b6",
+            "7ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585",
+            "808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116",
+            "1ae10b594f09e26a7e902ecbd0600691"
+        ));
+        assert_eq!(&sealed[..n], &expected[..]);
+        let (out, m) = decrypt_with_aad(&key, &nonce, &sealed[..n], &aad).unwrap();
+        assert_eq!(&out[..m], &plain[..]);
+    }
+
+    #[test]
+    fn differential_fixed_vector() {
+        // Same fixed vector asserted in scripts/test_payproof_crypto.py;
+        // Rust contract and Python agent must agree byte for byte.
+        let (sealed, n) = encrypt(
+            &[7u8; 32],
+            &[3u8; 12],
+            b"{\"symbol\":\"XLM\",\"price\":\"0.42\",\"source\":\"payproof-demo\"}",
+        );
+        let expected: [u8; 72] = unhex(concat!(
+            "90843e1efbf637957b01b38587a44a1ddee469dadfee859732bafcff6ae",
+            "8048c79b6714d82631625fc9328be94a25a7ad1901adbad1173d4d38202",
+            "3b16a6643dc6f5ffb07a0b3c89"
+        ));
+        assert_eq!(&sealed[..n], &expected[..]);
+    }
+
+    #[test]
+    fn rfc8439_poly1305_vector() {
+        // RFC 8439 section 2.5.2 Poly1305 one-time-auth vector.
         let poly_key = hex("85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b");
         let mut key = [0u8; 32];
         key.copy_from_slice(&poly_key[..32]);

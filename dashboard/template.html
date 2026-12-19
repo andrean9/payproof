@@ -150,6 +150,7 @@
           __N_SETTLEMENTS__ settlements (__N_DELIVERED__ delivered +
           __N_REFUNDED__ refunded + __N_EXPIRED__ expired)
           + __N_PENDING__ pending. <b>Zero unexplained.</b></p>
+        <p class="mono">Contract v3: <a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></p>
       </div>
 
       <div class="vault-wrap" aria-hidden="true">
@@ -174,45 +175,57 @@
       <div><b>1</b><span>Soroban contract</span></div>
       <div><b>3</b><span>deterministic verdicts</span></div>
       <div><b>0</b><span>trusted middlemen</span></div>
-      <div><b>__SETTLE_SECONDS__s</b><span>measured settlement</span></div>
+      <div><b>__SETTLE_SECONDS__s</b><span>median settlement, __V3_N__ samples</span></div>
     </section>
 
     <section class="verdicts" aria-label="Three verdicts, live on testnet">
       <article class="card delivered">
         <h3>DELIVERED</h3>
-        <p>Key revealed, buyer decrypted off-chain and confirmed. Funds released.</p>
+        <p>v3 x402: key revealed, buyer decrypted off-chain and confirmed. Funds released.</p>
         <p class="mono">escrow #__ID_DELIVERED__<br>tx <a href="https://stellar.expert/explorer/testnet/tx/__TX_DELIVERED__">__TX_DELIVERED_SHORT__</a></p>
       </article>
       <article class="card refunded">
         <h3>REFUNDED</h3>
-        <p>Wrong key refunded instantly; a fraud payload was caught by on-chain dispute.</p>
+        <p>v3: tampered ciphertext failed the AEAD tag in on-chain dispute. Buyer refunded.</p>
         <p class="mono">escrow #__ID_REFUNDED__<br>tx <a href="https://stellar.expert/explorer/testnet/tx/__TX_REFUNDED__">__TX_REFUNDED_SHORT__</a></p>
       </article>
       <article class="card expired">
         <h3>EXPIRED</h3>
-        <p>Deadline passed with no delivery. Anyone triggered the refund.</p>
-        <p class="mono">escrow #__ID_EXPIRED__<br>tx <a href="https://stellar.expert/explorer/testnet/tx/__TX_EXPIRED__">__TX_EXPIRED_SHORT__</a></p>
+        <p>History (v2): deadline passed with no delivery. Anyone triggered the refund.</p>
+        <p class="mono">history v2 escrow #__ID_EXPIRED__<br>tx <a href="https://stellar.expert/explorer/testnet/tx/__TX_EXPIRED__">__TX_EXPIRED_SHORT__</a></p>
       </article>
     </section>
   </div>
 </header>
 
 <main>
-  <h2>1. Verify it yourself — hash self-check</h2>
+  <h2>1. v3 escrow ledger — 9 transactions, primary evidence</h2>
+  <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></span><br>
+  WASM SHA-256: <span class="mono">__WASM_SHA256__</span></p>
+  <table>
+    <thead><tr><th>#</th><th>Verdict</th><th>Via</th><th>Settlement tx</th></tr></thead>
+    <tbody>__V3_ROWS__</tbody>
+  </table>
+
+  <h2>2. Verify it yourself — hash self-check (history v2 sample)</h2>
   <section class="selfcheck">
-    <p>Sample delivered payload: <span class="mono" id="payload">__SAMPLE_PAYLOAD__</span></p>
-    <p>Hash locked in escrow #__ID_DELIVERED__:<br><span class="mono">__SAMPLE_HASH__</span></p>
+    <p>History v2 sample delivered payload: <span class="mono" id="payload">__SAMPLE_PAYLOAD__</span></p>
+    <p>Hash locked in history v2 escrow #1:<br><span class="mono">__SAMPLE_HASH__</span></p>
     <p>Hash recomputed in your browser: <span class="mono" id="recomputed">computing…</span></p>
     <p>Self-check <span class="badge" id="badge">…</span></p>
   </section>
 
-  <h2>2. Escrow ledger (on-chain receipts)</h2>
+  <h2>History — v2 escrow ledger (5 escrows, superseded)</h2>
+  <p>History only, not current metrics: contract v2
+  <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__HISTORY_CONTRACT__">__HISTORY_CONTRACT__</a></span>,
+  5 escrows = 4 settlements + 1 pending, 12.4s single sample, demo XOR cipher
+  and shape-only schema check, both superseded by v3.</p>
   <table>
     <thead><tr><th>#</th><th>Verdict</th><th>Amount</th><th>Payload hash</th><th>Settlement tx</th></tr></thead>
     <tbody id="ledger"></tbody>
   </table>
 
-  <h2>3. Privacy, validation, TTL — the audit fixes</h2>
+  <h2>3. Privacy, validation, TTL — the audit fixes (v3)</h2>
   <p><b>Privacy:</b> plaintext never touches the chain. The seller encrypts off-chain
   with <b>ChaCha20-Poly1305 AEAD</b> (RFC 8439); the contract itself verifies the
   Poly1305 tag during a dispute, so a tampered ciphertext refunds the buyer.
@@ -230,10 +243,9 @@
   <p><b>TTL:</b> every call extends escrow + instance storage past deadline + challenge
   window, <span class="mono">bump</span> re-extends permissionlessly, and archived
   entries auto-restore inside the settlement transaction (protocol 23). All three
-  paths are covered by the 24-test suite.</p>
+  paths are covered by the 26-test suite.</p>
 
-  <h2>4. v3 — AEAD, x402, schema parser, latency samples</h2>
-  <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__V3_CONTRACT__">__V3_CONTRACT__</a></span></p>
+  <h2>4. x402 adaptor and settlement latency (v3)</h2>
   <p><b>x402:</b> HTTP 402 challenge (<span class="mono">PAYMENT-REQUIRED</span>) →
   escrow accept → <span class="mono">PAYMENT-SIGNATURE</span> retry → server verifies
   the accept tx on-chain, reveals the AEAD key, returns the sealed payload with
@@ -242,19 +254,16 @@
   Stellar testnet; not a Coinbase facilitator integration.</p>
   <p><b>Settlement latency:</b> __V3_N__ samples, median __V3_MEDIAN__s,
   range __V3_MIN__–__V3_MAX__s (confirm submit → confirmed, testnet).</p>
-  <table>
-    <thead><tr><th>#</th><th>Verdict</th><th>Via</th><th>Settlement tx</th></tr></thead>
-    <tbody>__V3_ROWS__</tbody>
-  </table>
   <p>Honest limits: no external users yet, no head-to-head benchmark against
-  OrbitGuard/Tollbooth yet, hash + schema do not prove data truth. The v2 ledger
-  above is kept as history; its demo cipher is superseded by v3 AEAD.</p>
+  OrbitGuard/Tollbooth yet, hash + schema do not prove data truth.</p>
 
   <h2>5. Run it</h2>
-  <p>Contract: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></span></p>
-  <p>Clone the repository, run <span class="mono">cargo test</span> for the 24-test
+  <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></span></p>
+  <p>Clone the repository, run <span class="mono">cargo test</span> for the 26-test
   adversarial suite, then replay the agent flow on testnet with the script in the README.
   Judges can verify every number on this page against the chain.</p>
+  <p>Video: <a href="https://youtu.be/5fMfkQdxA80">demo video</a> — v2 demo;
+  v3 evidence is on this dashboard.</p>
 
   <footer>PayProof — built during Stellar Hacks: Full Orbit. Testnet only; no real funds.</footer>
 </main>
