@@ -1,0 +1,31 @@
+{
+  "network": "testnet",
+  "version": "v4-binding-proof",
+  "label": "separate binding proof; v3 10-escrow accounting unchanged and remains primary",
+  "contract_id": "CDFIYCAZRCFPZNG6XTCERO5IMZEPSLBXGA6Q7G4AZH3ZQEVANRW5C2JB",
+  "wasm_sha256": "495558aac423e8cd3e7834911aebae7df8188250ff5613999485e9635f0846e4",
+  "buyer": "GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH",
+  "seller": "GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N",
+  "escrow_id": 1,
+  "request_nonce": "2948999cafbff7fcac2d6e0e660f6885",
+  "quote_tx": "c00f165f2fde9c36fd99bc2fc8736bc629d9cba62648ec60fd2b1139e68e10cf",
+  "accept_tx": "5f20ab53f2c6288753c98aec274155d5f2ffe6f48487f008f9123d66814cc4dc",
+  "accept_ledger": 6328433,
+  "deliver_tx": "edb45a1ccd1e241309499091c67282e8a5a391ffb2d40e2d210bf267bf1fc3fd",
+  "settle_tx": "113a135c3d37e50ddc0adf1723504228fbdded96af7a095b6eb2aedc01a6037d",
+  "ledger": 6328438,
+  "verdict": "DELIVERED",
+  "event_topic": "delivered",
+  "checks": {
+    "quote_tx_rejected_as_accept": true,
+    "delivered_once": true,
+    "payment_id_cached": true,
+    "payment_id_conflict_409": true,
+    "replay_409": true,
+    "replay_409_after_restart": true,
+    "payment_id_cached_after_restart": true
+  },
+  "spent_set": "persistent JSON store with TTL, atomic rename; replay 409 before and after restart",
+  "payment_identifier": "same id + same fingerprint cached; same id + different fingerprint 409",
+  "accept_tx_proof": "envelope decoded; exactly one invoke_contract accept(escrow) call sourced by buyer; quote tx rejected"
+}

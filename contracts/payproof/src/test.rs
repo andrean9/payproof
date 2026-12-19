@@ -14,6 +14,7 @@ const T0: u64 = 1_700_000_000;
 const PAYLOAD: &[u8] = b"{\"symbol\":\"XLM\",\"price\":\"0.42\",\"source\":\"payproof-demo\"}";
 const KEY: [u8; 32] = [7u8; 32];
 const NONCE: [u8; 12] = [3u8; 12];
+const REQ_NONCE: [u8; 16] = [5u8; 16];
 
 struct Fixture {
     env: Env,
@@ -62,6 +63,10 @@ fn nonce(env: &Env) -> BytesN<12> {
     BytesN::from_array(env, &NONCE)
 }
 
+fn req_nonce(env: &Env) -> BytesN<16> {
+    BytesN::from_array(env, &REQ_NONCE)
+}
+
 fn balance(f: &Fixture, who: &Address) -> i128 {
     TokenClient::new(&f.env, &f.token).balance(who)
 }
@@ -79,7 +84,7 @@ fn create_honest(f: &Fixture, deadline: u64, challenge: u64) -> u64 {
         &sha(&f.env, &KEY),
         &SCHEMA_JSON_OBJECT,
         &(PAYLOAD.len() as u32),
-        &nonce(&f.env),
+        &nonce(&f.env), &req_nonce(&f.env),
         &deadline,
         &challenge,
     );
@@ -142,7 +147,7 @@ fn dispute_fraud_payload_refunds_buyer() {
         &sha(&f.env, PAYLOAD),
         &sha_bytes(&f.env, &ct),
         &sha(&f.env, &KEY),
-        &SCHEMA_JSON_OBJECT, &(PAYLOAD.len() as u32), &nonce(&f.env), &(T0 + 3600), &600,
+        &SCHEMA_JSON_OBJECT, &(PAYLOAD.len() as u32), &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600,
     );
     f.contract.accept(&id);
     f.contract.deliver(&id, &BytesN::from_array(&f.env, &KEY));
@@ -194,23 +199,23 @@ fn invalid_quote_is_rejected() {
     );
     let len = PAYLOAD.len() as u32;
     // zero amount
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &0, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &(T0 + 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &0, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600).is_err());
     // deadline in past
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &(T0 - 1), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 - 1), &600).is_err());
     // deadline too far (>180 days)
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &(T0 + 181 * 24 * 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 181 * 24 * 3600), &600).is_err());
     // unknown schema
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &99, &len, &nonce(&f.env), &(T0 + 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &99, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600).is_err());
     // empty / undersized payload can never be created
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &0, &nonce(&f.env), &(T0 + 3600), &600).is_err());
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &15, &nonce(&f.env), &(T0 + 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &0, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &15, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600).is_err());
     // oversized payload
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &4097, &nonce(&f.env), &(T0 + 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &4097, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600).is_err());
     // challenge window out of bounds
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &(T0 + 3600), &59).is_err());
-    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &(T0 + 3600), &86_401).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &59).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.seller, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &86_401).is_err());
     // buyer == seller
-    assert!(f.contract.try_quote(&f.buyer, &f.buyer, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &(T0 + 3600), &600).is_err());
+    assert!(f.contract.try_quote(&f.buyer, &f.buyer, &f.token, &100, &ph, &ch, &kh, &1, &len, &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600).is_err());
     assert_eq!(f.contract.count(), 0);
     assert_eq!(balance(&f, &f.buyer), 10_000);
 }
@@ -238,7 +243,7 @@ fn unauthorized_parties_are_rejected() {
     assert!(f.contract.try_quote(
         &f.buyer, &f.seller, &f.token, &100,
         &sha(&f.env, PAYLOAD), &sha_bytes(&f.env, &ct), &sha(&f.env, &KEY),
-        &1, &(PAYLOAD.len() as u32), &nonce(&f.env), &(T0 + 3600), &600,
+        &1, &(PAYLOAD.len() as u32), &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600,
     ).is_err());
     f.env.mock_all_auths();
     let id = create_honest(&f, T0 + 3600, 600);
@@ -264,7 +269,7 @@ fn insufficient_token_balance_create_fails() {
     let id = f.contract.quote(
         &f.buyer, &f.seller, &f.token, &999_999,
         &sha(&f.env, PAYLOAD), &sha_bytes(&f.env, &ct), &sha(&f.env, &KEY),
-        &1, &(PAYLOAD.len() as u32), &nonce(&f.env), &(T0 + 3600), &600,
+        &1, &(PAYLOAD.len() as u32), &nonce(&f.env), &req_nonce(&f.env), &(T0 + 3600), &600,
     );
     assert!(f.contract.try_accept(&id).is_err());
     assert_eq!(f.contract.get(&id).status, STATUS_QUOTED);
@@ -353,7 +358,7 @@ fn dispute_tampered_ciphertext_fails_aead_tag_and_refunds() {
         &sha(&f.env, PAYLOAD),
         &sha_bytes(&f.env, &ct),
         &sha(&f.env, &KEY),
-        &SCHEMA_JSON_OBJECT, &(PAYLOAD.len() as u32), &nonce(&f.env),
+        &SCHEMA_JSON_OBJECT, &(PAYLOAD.len() as u32), &nonce(&f.env), &req_nonce(&f.env),
         &(T0 + 3600), &600,
     );
     f.contract.accept(&id);
@@ -380,7 +385,7 @@ fn dispute_schema_invalid_payload_refunds() {
             &sha(&f.env, bad),
             &sha_bytes(&f.env, &ct),
             &sha(&f.env, &KEY),
-            &SCHEMA_JSON_OBJECT, &(bad.len() as u32), &nonce(&f.env),
+            &SCHEMA_JSON_OBJECT, &(bad.len() as u32), &nonce(&f.env), &req_nonce(&f.env),
             &(T0 + 3600), &600,
         );
         f.contract.accept(&id);
@@ -388,4 +393,15 @@ fn dispute_schema_invalid_payload_refunds() {
         assert_eq!(f.contract.dispute(&id, &ct), STATUS_REFUNDED);
         assert_eq!(balance(&f, &f.buyer), 10_000);
     }
+}
+
+#[test]
+fn request_nonce_is_bound_on_chain_exactly() {
+    let f = setup();
+    let id = create_honest(&f, T0 + 3600, 600);
+    assert_eq!(f.contract.get(&id).request_nonce, req_nonce(&f.env));
+    assert_ne!(
+        f.contract.get(&id).request_nonce,
+        BytesN::from_array(&f.env, &[6u8; 16])
+    );
 }

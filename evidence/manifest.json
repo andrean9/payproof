@@ -1,5 +1,36 @@
 {
   "accounting": "10 = 7 delivered + 2 refunded + 1 expired + 0 pending",
+  "binding_v4": {
+    "accept_ledger": 6328433,
+    "accept_tx": "5f20ab53f2c6288753c98aec274155d5f2ffe6f48487f008f9123d66814cc4dc",
+    "accept_tx_proof": "envelope decoded; exactly one invoke_contract accept(escrow) call sourced by buyer; quote tx rejected",
+    "buyer": "GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH",
+    "checks": {
+      "delivered_once": true,
+      "payment_id_cached": true,
+      "payment_id_cached_after_restart": true,
+      "payment_id_conflict_409": true,
+      "quote_tx_rejected_as_accept": true,
+      "replay_409": true,
+      "replay_409_after_restart": true
+    },
+    "contract_id": "CDFIYCAZRCFPZNG6XTCERO5IMZEPSLBXGA6Q7G4AZH3ZQEVANRW5C2JB",
+    "deliver_tx": "edb45a1ccd1e241309499091c67282e8a5a391ffb2d40e2d210bf267bf1fc3fd",
+    "escrow_id": 1,
+    "event_topic": "delivered",
+    "label": "separate binding proof; v3 10-escrow accounting unchanged and remains primary",
+    "ledger": 6328438,
+    "network": "testnet",
+    "payment_identifier": "same id + same fingerprint cached; same id + different fingerprint 409",
+    "quote_tx": "c00f165f2fde9c36fd99bc2fc8736bc629d9cba62648ec60fd2b1139e68e10cf",
+    "request_nonce": "2948999cafbff7fcac2d6e0e660f6885",
+    "seller": "GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N",
+    "settle_tx": "113a135c3d37e50ddc0adf1723504228fbdded96af7a095b6eb2aedc01a6037d",
+    "spent_set": "persistent JSON store with TTL, atomic rename; replay 409 before and after restart",
+    "verdict": "DELIVERED",
+    "version": "v4-binding-proof",
+    "wasm_sha256": "495558aac423e8cd3e7834911aebae7df8188250ff5613999485e9635f0846e4"
+  },
   "cipher": "ChaCha20-Poly1305 AEAD (RFC 8439), AAD payproof-v3",
   "contract_id": "CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM",
   "dashboard": "https://andrean9.github.io/payproof/",
@@ -185,7 +216,7 @@
     "data_truth": "hash+schema do not prove data truth",
     "market": "no external users yet; no head-to-head benchmark yet",
     "schema": "schema checks JSON shape and required fields only; does not prove data truth",
-    "x402": "self-verified on testnet with full payment binding and one-time consumption; NOT a Coinbase facilitator integration"
+    "x402": "self-verified on testnet with full payment binding, request nonce on-chain (v4 proof), persistent spent-set with TTL, payment-identifier idempotency; NOT a Coinbase facilitator integration"
   },
   "median_seconds": 9.63,
   "network": "stellar-testnet",
@@ -211,7 +242,7 @@
   },
   "settlements": 10,
   "source_commit": "e78d4599279e88e0c6d95743b3cf2e5b4c2a2c5c",
-  "tests": "26 cargo tests + 6 python crypto/schema tests (full RFC 8439 AEAD vector + Rust/Python differential vector)",
+  "tests": "27 cargo tests + 28 python AEAD/schema/x402-binding tests (full RFC 8439 AEAD vector + Rust/Python differential vector; persistent spent-set, payment-identifier, accept-tx proof)",
   "ttl_evidence": {
     "counter_on_instance": 10,
     "escrow_live_until_ledger": {

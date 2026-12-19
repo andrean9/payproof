@@ -8,3 +8,5 @@ target
 .stellar-config/
 target/
 __pycache__/
+
+.payproof-spent-v4.json

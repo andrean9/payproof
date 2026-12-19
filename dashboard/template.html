@@ -151,6 +151,7 @@
           __N_REFUNDED__ refunded + __N_EXPIRED__ expired)
           + __N_PENDING__ pending. <b>Zero unexplained.</b></p>
         <p class="mono">Contract v3: <a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></p>
+        <p class="mono">Binding v4 proof: request nonce on-chain · persistent spent-set · payment-identifier — <a href="https://stellar.expert/explorer/testnet/tx/__V4_TX__">tx __V4_TX_SHORT__</a></p>
       </div>
 
       <div class="vault-wrap" aria-hidden="true">
@@ -243,7 +244,7 @@
   <p><b>TTL:</b> every call extends escrow + instance storage past deadline + challenge
   window, <span class="mono">bump</span> re-extends permissionlessly, and archived
   entries auto-restore inside the settlement transaction (protocol 23). All three
-  paths are covered by the 26-test suite.</p>
+  paths are covered by the 27-test suite.</p>
 
   <h2>4. x402 adaptor and settlement latency (v3)</h2>
   <p><b>x402:</b> HTTP 402 challenge (<span class="mono">PAYMENT-REQUIRED</span>) →
@@ -265,9 +266,21 @@
   <p>Honest limits: no external users yet, no head-to-head benchmark against
   OrbitGuard/Tollbooth yet, hash + schema do not prove data truth.</p>
 
+  <h2>4b. Binding v4 proof — anti-replay, live</h2>
+  <p>Separate testnet contract <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__V4_CONTRACT__">__V4_CONTRACT__</a></span>
+  (v3 accounting above unchanged). Escrow #__V4_ID__ DELIVERED, tx
+  <span class="mono"><a href="https://stellar.expert/explorer/testnet/tx/__V4_TX__">__V4_TX__</a></span>:
+  the one-time <b>request nonce is bound on-chain</b> in the escrow record
+  (<span class="mono">__V4_NONCE__</span>), the accept tx is proven to be the
+  <span class="mono">accept(escrow)</span> call itself by envelope decoding
+  (the quote tx is rejected as an accept proof), the spent-set persists on
+  disk with a TTL so a replay is still 409 after a server restart, and the
+  x402 <b>payment-identifier</b> extension returns the cached response for
+  same id + same fingerprint and 409 for same id + different fingerprint.</p>
+
   <h2>5. Run it</h2>
   <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></span></p>
-  <p>Clone the repository, run <span class="mono">cargo test</span> for the 26-test
+  <p>Clone the repository, run <span class="mono">cargo test</span> for the 27-test
   adversarial suite, then replay the agent flow on testnet with the script in the README.
   Judges can verify every number on this page against the chain.</p>
   <p>Video: <a href="https://youtu.be/5fMfkQdxA80">demo video</a> — v2 demo;

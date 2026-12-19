@@ -23,7 +23,11 @@ request hash (method + resource + payload commitment), and one
 server-issued nonce with expiry, and is
 consumed atomically before delivery — the same PAYMENT-SIGNATURE
 presented again (or concurrently) is rejected 409 and deliver runs
-at most once. The HTTP response never carries the sealed payload or
+at most once. The spent-set can persist on disk with a TTL, so a
+server restart does not reopen the replay window. The x402
+payment-identifier extension is supported as an idempotency key:
+same id + same request fingerprint returns the cached response,
+same id + different fingerprint is rejected 409. The HTTP response never carries the sealed payload or
 the key together (or at all): the key is public on-chain after
 deliver and useless without the ciphertext only the buyer holds, so
 a third party racing the claim learns nothing.
@@ -39,6 +43,8 @@ import base64
 import hashlib
 import hmac
 import json
+import os
+import pathlib
 import re
 import threading
 import time
@@ -121,6 +127,125 @@ def check_binding(payload, expected):
         return False, "challenge expired"
     return True, "ok"
 
+PAYMENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+
+
+def payment_identifier(payload, header_value=None):
+    """x402 payment-identifier extension: header wins, else the
+    payload extensions object. Returns (id_or_None, ok)."""
+    pid = header_value
+    if not pid and isinstance(payload, dict):
+        ext = payload.get("extensions") or {}
+        node = ext.get("payment-identifier") or {}
+        if isinstance(node, dict):
+            pid = node.get("id")
+    if pid is None:
+        return None, True
+    return pid, bool(PAYMENT_ID_RE.match(pid or ""))
+
+
+def payment_fingerprint(payload, method="GET", resource="/data/xlm-price"):
+    inner = payload.get("payload", {}) if isinstance(payload, dict) else {}
+    keys = ("escrowId", "acceptTx", "buyer", "amount", "asset",
+            "payTo", "contract", "nonce", "commitmentHash",
+            "requestHash")
+    msg = "|".join(["payproof-payment-identifier-v1", method, resource]
+                   + [str(inner.get(k)) for k in keys])
+    return hashlib.sha256(msg.encode()).hexdigest()
+
+
+def accept_tx_matches(envelope, contract, escrow_id, buyer):
+    """True only if a decoded TransactionEnvelope is exactly one
+    invoke_contract call to accept(escrow_id) on `contract`, sourced
+    by `buyer` — not just any SUCCESS transaction. Handles the plain
+    and fee-bump envelope shapes from stellar xdr decode."""
+    try:
+        node = envelope["tx"]
+        if "fee_bump" in node:
+            node = node["fee_bump"]["tx"]["inner_tx"]["tx"]["tx"]
+        else:
+            node = node["tx"]
+        ops = node["operations"]
+        if len(ops) != 1:
+            return False
+        op = ops[0]
+        source = op.get("source_account") or node.get("source_account")
+        call = op["body"]["invoke_host_function"]["host_function"][
+            "invoke_contract"]
+        return (source == buyer
+                and call["contract_address"] == contract
+                and call["function_name"] == "accept"
+                and call["args"] == [{"u64": str(escrow_id)}])
+    except (KeyError, TypeError, AttributeError):
+        return False
+
+
+class PersistentSpentStore:
+    """Spent-set + payment-identifier cache, optionally on disk.
+
+    Claims and cached responses carry an expiry (TTL); expired
+    entries are pruned on every access. Writes are atomic
+    (tmp file + rename) so a crash mid-write cannot truncate the
+    store and reopen the replay window."""
+
+    def __init__(self, path=None, ttl_seconds=86400):
+        self.path = pathlib.Path(path) if path else None
+        self.ttl = ttl_seconds
+        self._data = {"claims": {}, "payment_ids": {}}
+        if self.path and self.path.exists():
+            try:
+                loaded = json.loads(self.path.read_text())
+                if isinstance(loaded, dict):
+                    self._data["claims"] = loaded.get("claims", {})
+                    self._data["payment_ids"] = loaded.get(
+                        "payment_ids", {})
+            except (json.JSONDecodeError, OSError):
+                pass  # corrupt store: contract status still guards
+
+    def _prune(self, now):
+        self._data["claims"] = {
+            k: v for k, v in self._data["claims"].items() if v > now}
+        self._data["payment_ids"] = {
+            k: v for k, v in self._data["payment_ids"].items()
+            if v.get("expires", 0) > now}
+
+    def _save(self):
+        if not self.path:
+            return
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        tmp.write_text(json.dumps(self._data))
+        os.replace(tmp, self.path)
+
+    def claim(self, key, now=None):
+        """Atomically (caller holds the server lock) consume key.
+        Returns True if newly claimed, False if already spent."""
+        now = time.time() if now is None else now
+        self._prune(now)
+        if key in self._data["claims"]:
+            return False
+        self._data["claims"][key] = now + self.ttl
+        self._save()
+        return True
+
+    def peek(self, key, now=None):
+        now = time.time() if now is None else now
+        self._prune(now)
+        return key in self._data["claims"]
+
+    def payment_lookup(self, pid, now=None):
+        now = time.time() if now is None else now
+        self._prune(now)
+        return self._data["payment_ids"].get(pid)
+
+    def payment_store(self, pid, fingerprint, body, response,
+                      now=None):
+        now = time.time() if now is None else now
+        self._prune(now)
+        self._data["payment_ids"][pid] = {
+            "fingerprint": fingerprint, "body": body,
+            "response": response, "expires": now + self.ttl}
+        self._save()
+
 
 class SellerServer:
     """One-resource x402 seller. Callbacks supplied by the demo:
@@ -131,12 +256,14 @@ class SellerServer:
                  response carries no sealed payload and no key)
     """
 
-    def __init__(self, requirements, verify_payment, deliver):
+    def __init__(self, requirements, verify_payment, deliver,
+                 spent_store_path=None, spent_ttl_seconds=86400):
         self.requirements = requirements
         self.verify_payment = verify_payment
         self.deliver = deliver
         self.transcript = []
-        self._consumed = set()
+        self.store = PersistentSpentStore(spent_store_path,
+                                          spent_ttl_seconds)
         self._lock = threading.Lock()
         outer = self
 
@@ -184,17 +311,49 @@ class SellerServer:
                     return
                 outer.transcript.append(
                     {"step": "payment-retry", "payload": payload})
+                pid, pid_ok = payment_identifier(
+                    payload, self.headers.get("PAYMENT-IDENTIFIER"))
+                if not pid_ok:
+                    self._json(400, {"error": "invalid "
+                                              "payment-identifier"})
+                    return
+                fingerprint = payment_fingerprint(payload)
+                if pid:
+                    with outer._lock:
+                        cached = outer.store.payment_lookup(pid)
+                    if cached is not None:
+                        if cached["fingerprint"] != fingerprint:
+                            outer.transcript.append(
+                                {"step": "payment-id-conflict",
+                                 "id": pid})
+                            self._json(409, {"error": "payment-"
+                                "identifier reused with different "
+                                "request fingerprint"})
+                            return
+                        outer.transcript.append(
+                            {"step": "payment-id-cached", "id": pid})
+                        self._json(200, cached["body"],
+                                   [("PAYMENT-RESPONSE",
+                                     b64json(cached["response"]))])
+                        return
+                # Already-consumed proof: 409 without re-verifying
+                # (escrow status has moved past PENDING by then).
+                claim_key = "|".join(str(c) for c in claim)
+                with outer._lock:
+                    spent = outer.store.peek(claim_key)
+                if spent:
+                    outer.transcript.append(
+                        {"step": "replay-rejected", "claim": claim})
+                    self._json(409, {"error": "payment proof already "
+                                              "consumed"})
+                    return
                 if not outer.verify_payment(payload):
                     self._json(402, {"error": "payment not verified"})
                     return
                 # Consume exactly once, atomically, BEFORE delivery:
                 # replayed or concurrent copies of the same proof lose.
                 with outer._lock:
-                    if claim in outer._consumed:
-                        replay = True
-                    else:
-                        outer._consumed.add(claim)
-                        replay = False
+                    replay = not outer.store.claim(claim_key)
                 if replay:
                     outer.transcript.append(
                         {"step": "replay-rejected", "claim": claim})
@@ -221,6 +380,10 @@ class SellerServer:
                     "note": "key revealed on-chain; decrypt the sealed "
                             "payload from the quote phase",
                 }
+                if pid:
+                    with outer._lock:
+                        outer.store.payment_store(
+                            pid, fingerprint, body, response)
                 outer.transcript.append(
                     {"step": "resource-delivered", "response": response})
                 self._json(200, body,

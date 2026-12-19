@@ -13,6 +13,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 mf = json.loads((root / "evidence/manifest.json").read_text())
 v3ev = json.loads((root / "evidence/v3.json").read_text())
 hist_ev = json.loads((root / "evidence/testnet.json").read_text())
+v4ev = json.loads((root / "evidence/binding-v4.json").read_text())
 hist = mf["history_v2"]
 
 assert mf["version"] == "v3"
@@ -21,6 +22,9 @@ assert mf["wasm_sha256"] == v3ev["wasm_sha256"], "v3 wasm mismatch"
 assert [e["settle_tx"] for e in mf["escrows"]] == \
     [e["settle_tx"] for e in v3ev["escrows"]], "v3 tx list mismatch"
 assert hist["contract_id"] == hist_ev["contract_id"], "history contract mismatch"
+assert mf["binding_v4"]["contract_id"] == v4ev["contract_id"], "v4 contract mismatch"
+assert mf["binding_v4"]["settle_tx"] == v4ev["settle_tx"], "v4 tx mismatch"
+assert all(v4ev["checks"].values()), "v4 checks not all true"
 assert [e["tx"] for e in hist["escrows"]] == \
     [e["settle_tx"] for e in hist_ev["escrows"]], "history tx mismatch"
 
@@ -76,6 +80,11 @@ repl = {
     "__V3_MIN__": f"{stats['min_seconds']:.2f}",
     "__V3_MAX__": f"{stats['max_seconds']:.2f}",
     "__V3_ROWS__": v3_rows,
+    "__V4_CONTRACT__": v4ev["contract_id"],
+    "__V4_ID__": str(v4ev["escrow_id"]),
+    "__V4_TX__": v4ev["settle_tx"],
+    "__V4_TX_SHORT__": v4ev["settle_tx"][:12] + "…",
+    "__V4_NONCE__": v4ev["request_nonce"],
 }
 for k, v in repl.items():
     assert k in html, f"placeholder {k} not in template"

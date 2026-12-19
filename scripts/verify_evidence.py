@@ -23,6 +23,8 @@ mf = json.loads((ROOT / "evidence/manifest.json").read_text())
 v3ev = json.loads((ROOT / "evidence/v3.json").read_text())
 hist = mf["history_v2"]
 hist_ev = json.loads((ROOT / "evidence/testnet.json").read_text())
+v4 = mf["binding_v4"]
+v4ev = json.loads((ROOT / "evidence/binding-v4.json").read_text())
 CONTRACT = mf["contract_id"]
 RPC = os.environ.get("PAYPROOF_RPC_URL", "https://soroban-testnet.stellar.org")
 STELLAR = (os.environ.get("PAYPROOF_STELLAR_BIN") or shutil.which("stellar")
@@ -105,6 +107,11 @@ check("manifest-history-v2-separate",
       and hist["contract_id"] != CONTRACT
       and hist["escrows_total"] == 5 and len(hist["escrows"]) == 5
       and "history" in hist["label"], hist["contract_id"])
+check("manifest-binding-v4-matches-evidence",
+      v4["contract_id"] == v4ev["contract_id"]
+      and v4["settle_tx"] == v4ev["settle_tx"]
+      and v4["request_nonce"] == v4ev["request_nonce"]
+      and all(v4ev["checks"].values()), v4["contract_id"])
 check("manifest-video-v2-demo-honest",
       mf["video"]["url"] == "https://youtu.be/5fMfkQdxA80"
       and "v2 demo" in mf["video"]["label"])
@@ -136,6 +143,8 @@ for rel in ("README.md", "SUBMISSION-DRAFT.md"):
     check(f"sync-{rel}-video-v2-demo",
           "youtu.be/5fMfkQdxA80" in text and "v2 demo" in text)
     check(f"sync-{rel}-no-v1", V1 not in text)
+    check(f"sync-{rel}-binding-v4",
+          v4["contract_id"] in text and v4["settle_tx"] in text)
 tmpl = (ROOT / "dashboard/template.html").read_text()
 check("sync-template-no-v1-no-hardcoded-v2-hero",
       V1 not in tmpl and hist["contract_id"] not in tmpl
@@ -214,6 +223,18 @@ if len(entries) == 12:
               >= ttl["escrow_live_until_ledger"][str(i)] > latest,
               f"live_until={entry.get('liveUntilLedgerSeq')}")
 
+# --- binding v4 proof tx + event on its own contract -----------------------
+r = rpc("getTransaction", {"hash": v4["settle_tx"]})
+check("v4-settle-tx-success", r.get("status") == "SUCCESS",
+      f"ledger={r.get('ledger')}")
+check("v4-settle-ledger-matches", r.get("ledger") == v4["ledger"])
+check("v4-delivered-event-on-v4",
+      has_event(tx_events(r, v4["contract_id"]), "delivered",
+                v4["escrow_id"]))
+r = rpc("getTransaction", {"hash": v4["accept_tx"]})
+check("v4-accept-tx-success", r.get("status") == "SUCCESS",
+      f"ledger={r.get('ledger')}")
+
 # --- history v2 transactions still reconcile as history --------------------
 for e in hist["escrows"]:
     r = rpc("getTransaction", {"hash": e["tx"]})
@@ -228,9 +249,9 @@ for e in hist["escrows"]:
 # --- local WASM + secrets ---------------------------------------------------
 wasm = ROOT / "target/wasm32v1-none/release/payproof.wasm"
 if wasm.exists():
-    check("local-wasm-sha-matches-v3-deployment",
+    check("local-wasm-sha-matches-v4-deployment",
           hashlib.sha256(wasm.read_bytes()).hexdigest()
-          == mf["wasm_sha256"])
+          == v4["wasm_sha256"])
 else:
     print("SKIP local-wasm-sha (not built; run `stellar contract build`)")
 p = subprocess.run(["grep", "-rInE", r"S[A-Z2-7]{55}",

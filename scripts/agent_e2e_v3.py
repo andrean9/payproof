@@ -123,7 +123,8 @@ def main():
         escrows = []
         samples = []
 
-        def quote(plain, sealed, key, nonce, commit_plain=None):
+        def quote(plain, sealed, key, nonce, commit_plain=None,
+                  request_nonce=None):
             out, _ = invoke(
                 "seller", contract, "quote",
                 "--buyer", buyer, "--seller", seller, "--token", TOKEN,
@@ -133,6 +134,7 @@ def main():
                 "--key_hash", sha(key),
                 "--schema_id", "1", "--payload_len", str(len(plain)),
                 "--nonce", nonce.hex(),
+                "--request_nonce", request_nonce or secrets.token_hex(16),
                 "--deadline", str(int(time.time()) + 3600),
                 "--challenge_secs", "600")
             return int(out)
@@ -163,9 +165,9 @@ def main():
         plain = b'{"symbol":"XLM","price":"0.42","source":"payproof-x402"}'
         key, nonce = secrets.token_bytes(32), secrets.token_bytes(12)
         sealed = aead_encrypt(key, nonce, plain)
-        qid = quote(plain, sealed, key, nonce)
-        state = {}
         req_nonce = secrets.token_hex(16)
+        qid = quote(plain, sealed, key, nonce, request_nonce=req_nonce)
+        state = {}
         expires_at = int(time.time()) + 600
         commitment = commitment_hash(sha(plain), sha(sealed),
                                      sha(key), 1)
@@ -217,7 +219,8 @@ def main():
                 esc["buyer"] == buyer and esc["seller"] == seller
                 and esc["token"] == TOKEN
                 and str(esc["amount"]) == AMOUNT
-                and esc["status"] == 1  # STATUS_PENDING
+                and esc["status"] == 0  # STATUS_PENDING
+                and esc["request_nonce"] == req_nonce
                 and int(esc["deadline"]) > int(time.time())
                 and esc["payload_hash"] == sha(plain)
                 and esc["ciphertext_hash"] == sha(sealed)

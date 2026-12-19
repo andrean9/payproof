@@ -94,6 +94,9 @@ pub struct Escrow {
     pub schema_id: u32,
     pub payload_len: u32,
     pub nonce: BytesN<12>,
+    /// One-time x402 challenge nonce bound on-chain at quote time:
+    /// a payment proof for another challenge cannot match this escrow.
+    pub request_nonce: BytesN<16>,
     pub deadline: u64,
     pub challenge_secs: u64,
     pub revealed_key: Option<BytesN<32>>,
@@ -139,6 +142,7 @@ impl PayProof {
         schema_id: u32,
         payload_len: u32,
         nonce: BytesN<12>,
+        request_nonce: BytesN<16>,
         deadline: u64,
         challenge_secs: u64,
     ) -> Result<u64, Error> {
@@ -179,6 +183,7 @@ impl PayProof {
             schema_id,
             payload_len,
             nonce,
+            request_nonce,
             deadline,
             challenge_secs,
             revealed_key: None,

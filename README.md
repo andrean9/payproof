@@ -15,7 +15,7 @@ does not judge data quality — no contract can — and it says so plainly.
    ciphertext (ciphertext + 16-byte tag) to the buyer agent. `quote`
    records the signed terms on-chain: SHA-256 of plaintext, sealed
    ciphertext, and key, plus schema id, exact payload length, AEAD
-   nonce, price, deadline, and challenge window. Empty or
+   nonce, one-time request nonce, price, deadline, and challenge window. Empty or
    out-of-schema payloads cannot be quoted.
 2. **Accept.** The buyer agent locks funds under those exact terms.
 3. **Deliver.** The seller reveals the key on-chain. The key alone is
@@ -50,7 +50,7 @@ the escrow and retries with `PAYMENT-SIGNATURE` → server verifies the
 accept transaction and escrow record on-chain, reveals the AEAD
 key on-chain, and returns only the deliver tx with `PAYMENT-RESPONSE`
 → buyer decrypts the ciphertext it already holds, validates the
-schema, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, commitment hash (payload + ciphertext + key hashes + schema id), request hash over method + resource + commitment, and a one-time server nonce with expiry; a proof for another commitment or schema is rejected; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (15 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data
+schema, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, commitment hash (payload + ciphertext + key hashes + schema id), request hash over method + resource + commitment, and a one-time request nonce bound on-chain in the escrow record (v4) with expiry, a persistent spent-set with TTL (replay still 409 after server restart), and the x402 payment-identifier extension (same id + same fingerprint returns the cached response, same id + different fingerprint is 409); the accept tx is proven to be the accept(escrow) call itself by decoding its envelope, so another SUCCESS transaction is rejected; a proof for another commitment or schema is rejected; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (22 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data
 verifies; fraud or silence refunds. Honest scope: self-verified on
 Stellar testnet, not a Coinbase facilitator integration.
 
@@ -83,6 +83,13 @@ restores it inside the settlement transaction. Tests cover all three.
   (confirm submit → confirmed via Stellar CLI, testnet)
 - Evidence dashboard: https://andrean9.github.io/payproof/
 - Video: https://youtu.be/5fMfkQdxA80 (v2 demo; v3 evidence is on the dashboard)
+- Binding v4 proof (separate contract, v3 accounting unchanged):
+  contract `CDFIYCAZRCFPZNG6XTCERO5IMZEPSLBXGA6Q7G4AZH3ZQEVANRW5C2JB`, escrow #1 DELIVERED tx
+  [`113a135c3d37e50ddc0adf1723504228fbdded96af7a095b6eb2aedc01a6037d`](https://stellar.expert/explorer/testnet/tx/113a135c3d37e50ddc0adf1723504228fbdded96af7a095b6eb2aedc01a6037d) —
+  request nonce on-chain exact, accept tx proven to be the
+  accept call, persistent spent-set replay 409 after restart,
+  payment-identifier cached/conflict. Evidence:
+  `evidence/binding-v4.json`, run `python3 scripts/binding_v4_e2e.py`.
 - Raw evidence: `evidence/manifest.json`, `evidence/v3.json`,
   `evidence/agent-e2e-v3.log`. Re-verify against live chain state with
   `python3 scripts/verify_evidence.py`.
@@ -112,10 +119,11 @@ Prerequisites: Rust ≥ 1.84 (`rustup target add wasm32v1-none`), the
 Stellar CLI, Python 3.
 
 ```sh
-cargo test                                   # 26 contract tests
-python3 -m unittest discover -s scripts -p 'test_*.py'  # 21 AEAD/schema/x402-replay
+cargo test                                   # 27 contract tests
+python3 -m unittest discover -s scripts -p 'test_*.py'  # 28 AEAD/schema/x402-binding
 stellar contract build
 python3 scripts/agent_e2e_v3.py              # x402 + tamper + schema + latency
+python3 scripts/binding_v4_e2e.py            # nonce on-chain + spent-set + payment-id
 python3 scripts/render-dashboard.py
 python3 scripts/verify_evidence.py
 ```
@@ -126,7 +134,8 @@ into `.stellar-config/` (gitignored). Testnet only — no real funds.
 ## Contract interface
 
 - `quote(buyer, seller, token, amount, payload_hash, ciphertext_hash,
-  key_hash, schema_id, payload_len, nonce, deadline, challenge_secs)`
+  key_hash, schema_id, payload_len, nonce, request_nonce, deadline,
+  challenge_secs)`
 - `accept(id)`, `deliver(id, key)`, `confirm(id)`, `finalize(id)`,
   `dispute(id, sealed_ciphertext)`, `expire(id)`, `bump(id)`,
   `get(id)`, `count()`

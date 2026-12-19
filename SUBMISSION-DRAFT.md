@@ -34,13 +34,13 @@ extension), buyer locks escrow and retries with PAYMENT-SIGNATURE, server
 verifies the accept transaction and escrow record on-chain, reveals
 the AEAD key on-chain, returns only the deliver tx with
 PAYMENT-RESPONSE, buyer decrypts the ciphertext it already holds,
-validates, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, commitment hash (payload + ciphertext + key hashes + schema id), request hash over method + resource + commitment, and a one-time server nonce with expiry; a proof for another commitment or schema is rejected; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (15 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data verifies. Self-verified
+validates, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, commitment hash (payload + ciphertext + key hashes + schema id), request hash over method + resource + commitment, and a one-time request nonce bound on-chain in the escrow record (v4) with expiry, a persistent spent-set with TTL (replay still 409 after server restart), and the x402 payment-identifier extension (same id + same fingerprint returns the cached response, same id + different fingerprint is 409); the accept tx is proven to be the accept(escrow) call itself by decoding its envelope, so another SUCCESS transaction is rejected; a proof for another commitment or schema is rejected; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (22 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data verifies. Self-verified
 on testnet; not a Coinbase facilitator integration.
 
 Storage TTL is managed on state-changing calls (escrow + instance extended
 past deadline + challenge window), `bump` re-extends permissionlessly, and
 archived entries auto-restore inside the settlement transaction
-(protocol 23). Covered by 26 contract tests plus 21 Python AEAD/schema/x402-replay tests.
+(protocol 23). Covered by 27 contract tests plus 28 Python AEAD/schema/x402-replay tests.
 
 Live v3 evidence: 10 escrows = 7 delivered + 2 refunded + 1 expired +
 0 pending — x402 DELIVERED, AEAD-tamper REFUNDED, schema-invalid
@@ -51,6 +51,10 @@ integration; custom ChaCha20-Poly1305, RFC/differential tested, NOT
 independently audited; schema checks shape/required fields only;
 hash + schema do not prove data truth; no external users yet;
 no head-to-head benchmark yet.
+Binding v4 proof (separate testnet contract CDFIYCAZRCFPZNG6XTCERO5IMZEPSLBXGA6Q7G4AZH3ZQEVANRW5C2JB, v3 accounting
+unchanged): escrow #1 DELIVERED tx 113a135c3d37e50ddc0adf1723504228fbdded96af7a095b6eb2aedc01a6037d; request nonce bound on-chain,
+accept tx envelope-proven, persistent spent-set replay 409 after
+restart, payment-identifier idempotency cached/conflict.
 Token-agnostic (any SEP-41; demo locks testnet XLM).
 
 Built during Stellar Hacks: Full Orbit. Runs on Stellar testnet.
