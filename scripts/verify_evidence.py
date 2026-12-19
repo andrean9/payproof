@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent verifier for PayProof v2 evidence.
+"""Independent verifier for PayProof v2 + v3 evidence.
 
 Re-checks evidence/manifest.json + evidence/testnet.json against live
 chain state (Soroban RPC) and the public artifacts in this repo:
@@ -83,12 +83,15 @@ V1 = "CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T"
 for rel in ("README.md", "SUBMISSION-DRAFT.md", "dashboard/index.html",
             "docs/index.html"):
     text = (ROOT / rel).read_text()
-    check(f"sync-{rel}-contract-v2", CONTRACT in text)
+    # v2 contract kept as history in README/dashboard; submission leads v3.
+    check(f"sync-{rel}-contract-v2-history",
+          CONTRACT in text or rel == "SUBMISSION-DRAFT.md")
     check(f"sync-{rel}-no-v1-contract", V1 not in text)
     check(f"sync-{rel}-no-stale-7.2s", "7.2s" not in text)
-    check(f"sync-{rel}-honest-cipher",
-          "not AEAD" in text and "demo" in text.lower())
-    check(f"sync-{rel}-honest-schema", "basic shape" in text)
+    check(f"sync-{rel}-v3-aead", "ChaCha20-Poly1305" in text)
+    check(f"sync-{rel}-v3-x402", "x402" in text)
+    check(f"sync-{rel}-no-demo-cipher-claim",
+          "demo XOR" not in text and "basic shape" not in text)
 for rel in ("README.md", "dashboard/index.html", "docs/index.html"):
     check(f"sync-{rel}-12.4s", "12.4" in (ROOT / rel).read_text())
 for rel in ("dashboard/index.html", "docs/index.html"):
@@ -189,14 +192,54 @@ if len(entries) == 3:
               live_until - latest >= need,
               f"remaining_ledgers={live_until - latest} need>={need}")
 
+# --- v3: AEAD/x402/schema escrows + latency stats -------------------------
+v3 = mf["v3"]
+v3ev = json.loads((ROOT / "evidence/v3.json").read_text())
+check("v3-contract-matches-evidence",
+      v3["contract_id"] == v3ev["contract_id"], v3["contract_id"])
+check("v3-wasm-matches-evidence",
+      v3["wasm_sha256"] == v3ev["wasm_sha256"], v3["wasm_sha256"][:16])
+stats = v3["settlement_stats"]
+check("v3-latency-samples",
+      stats["n"] == len(stats["samples"]) >= 5
+      and stats["min_seconds"] <= stats["median_seconds"]
+      <= stats["max_seconds"],
+      f"n={stats['n']} median={stats['median_seconds']}s "
+      f"range={stats['min_seconds']}-{stats['max_seconds']}s")
+check("v3-x402-transcript",
+      v3["x402"]["transcript_steps"] == ["402-challenge", "payment-retry",
+                                         "resource-delivered"])
+for rel in ("README.md", "SUBMISSION-DRAFT.md", "dashboard/index.html",
+            "docs/index.html"):
+    text = (ROOT / rel).read_text()
+    check(f"sync-{rel}-v3-contract", v3["contract_id"] in text)
+    check(f"sync-{rel}-v3-median", f"{stats['median_seconds']:.2f}" in text)
+for e in v3["escrows"]:
+    r = rpc("getTransaction", {"hash": e["settle_tx"]})
+    check(f"v3-escrow{e['id']}-tx-success",
+          r.get("status") == "SUCCESS", f"ledger={r.get('ledger')}")
+    flat = []
+    for x in r.get("events", {}).get("contractEventsXdr", []):
+        flat += x if isinstance(x, list) else [x]
+    events = [xdr_decode("ContractEvent", x) for x in flat]
+    mine = [ev_ for ev_ in events if ev_.get("contract_id") == v3["contract_id"]]
+    topic = e["verdict"].lower()
+    topics = [ev_["body"]["v0"]["topics"] for ev_ in mine]
+    ok = any(t and t[0].get("symbol") == topic
+             and len(t) > 1 and t[1].get("u64") == str(e["id"])
+             for t in topics)
+    check(f"v3-escrow{e['id']}-event-{topic}-on-v3", ok,
+          f"events_on_v3={len(mine)}")
+
 # --- payload hash, local WASM, secrets -------------------------------------
 d = ev["escrows"][0]
 check("payload-hash-recomputed",
       hashlib.sha256(d["payload"].encode()).hexdigest() == d["payload_hash"])
 wasm = ROOT / "target/wasm32v1-none/release/payproof.wasm"
 if wasm.exists():
-    check("local-wasm-sha-matches-deployment",
-          hashlib.sha256(wasm.read_bytes()).hexdigest() == mf["wasm_sha256"])
+    check("local-wasm-sha-matches-v3-deployment",
+          hashlib.sha256(wasm.read_bytes()).hexdigest()
+          == mf["v3"]["wasm_sha256"])
 else:
     print("SKIP local-wasm-sha (not built; run `stellar contract build`)")
 p = subprocess.run(["grep", "-rInE", r"S[A-Z2-7]{55}",

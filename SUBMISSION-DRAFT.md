@@ -6,47 +6,54 @@ Do not submit without Andrean's word.
 PayProof
 
 ## Tagline
-Agents pay only for delivered data: hash-commitment escrow on Stellar, payload stays encrypted off-chain.
+Agents pay only for delivered data: AEAD-sealed, hash-commitment escrow on Stellar with an x402 adaptor.
 
 ## Description
 PayProof is a hash-commitment escrow for agent payments on Stellar. Honest
 framing: it enforces the exact commitment both agents signed before funds
 moved; it does not judge data quality.
 
-A seller agent encrypts the payload off-chain with a demo XOR
-keystream cipher (not AEAD, not production encryption — chosen so the
-contract can decrypt in a dispute; integrity comes from the hash
-commitments) and quotes signed terms
-on-chain: SHA-256 of plaintext, ciphertext, and key, plus schema id, exact
-payload length, price, deadline, and challenge window. Empty or
-out-of-schema payloads cannot be quoted. The buyer agent locks funds under
-those terms. The seller reveals only the key on-chain — useless without
-the ciphertext the buyer already holds, so plaintext never touches the
+A seller agent encrypts the payload off-chain with ChaCha20-Poly1305 AEAD
+(RFC 8439) and quotes signed terms on-chain: SHA-256 of plaintext, sealed
+ciphertext, and key, plus schema id, exact payload length, AEAD nonce,
+price, deadline, and challenge window. The buyer locks funds under those
+terms. The seller reveals only the key on-chain — useless without the
+sealed ciphertext the buyer already holds, so plaintext never touches the
 chain. Wrong key refunds immediately. During the challenge window the
 buyer decrypts off-chain and confirms, stays silent (finalize releases),
-or disputes: the contract itself decrypts and checks plaintext hash and
-schema shape (a basic shape check only: length bounds and edge bytes,
-no parsing, no data-quality judgement), refunding fraud and releasing
-honest payloads. Silence past
-the deadline expires to a refund. Every escrow ends DELIVERED, REFUNDED,
-or EXPIRED, with no trusted middleman.
+or disputes: the contract itself verifies the Poly1305 tag (tampered
+ciphertext refunds), checks the plaintext hash, and parses schema 1 as
+real JSON requiring sane symbol/price/source fields (brace-shaped garbage
+and missing-field payloads refund). Silence past the deadline expires to
+a refund. Every escrow ends DELIVERED, REFUNDED, or EXPIRED, with no
+trusted middleman.
 
-Storage TTL is managed on every call (escrow + instance extended past
-deadline + challenge window), `bump` re-extends permissionlessly, and
+An x402 adaptor speaks the HTTP 402 challenge/retry shape: 402 +
+PAYMENT-REQUIRED (scheme exact, stellar:testnet, PayProof escrow
+extension), buyer locks escrow and retries with PAYMENT-SIGNATURE, server
+verifies the accept transaction on-chain, reveals the AEAD key, returns
+the sealed payload with PAYMENT-RESPONSE, buyer decrypts, validates, and
+confirms. Funds capture only after delivered data verifies. Self-verified
+on testnet; not a Coinbase facilitator integration.
+
+Storage TTL is managed on state-changing calls (escrow + instance extended
+past deadline + challenge window), `bump` re-extends permissionlessly, and
 archived entries auto-restore inside the settlement transaction
-(protocol 23) — all covered by a 17-test adversarial suite.
+(protocol 23). Covered by 24 contract tests plus Python AEAD/schema tests.
 
-All paths are live on testnet: DELIVERED, REFUNDED (wrong key), EXPIRED,
-REFUNDED (dispute caught fraud), plus a 30-day escrow with bump TTL
-evidence. The evidence dashboard recomputes the delivered payload hash in
-the reader's own browser. Token-agnostic (any SEP-41; demo locks testnet
-XLM, a stablecoin drops in unchanged).
+Live v3 evidence: x402 DELIVERED, AEAD-tamper REFUNDED, schema-invalid
+REFUNDED, and 7 settlement samples with median
+9.63s (range 7.11–12.67s,
+confirm submit to confirmed, testnet). Honest limits: no external users
+yet, no head-to-head benchmark yet, hash + schema do not prove data truth.
+Token-agnostic (any SEP-41; demo locks testnet XLM).
 
 Built during Stellar Hacks: Full Orbit. Runs on Stellar testnet.
-Contract ID: CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC
-WASM SHA-256: 1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998
-Transactions: DELIVERED 96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f · REFUNDED 7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124 · EXPIRED 1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396 · DISPUTE-REFUNDED 73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785 · BUMP 504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7
+Contract ID: CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM
+WASM SHA-256: c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c
+Transactions: #1 DELIVERED 227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671 · #2 REFUNDED c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9 · #3 REFUNDED 67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c · #4 DELIVERED d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8 · #5 DELIVERED a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc · #6 DELIVERED 05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2 · #7 DELIVERED 8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9 · #8 DELIVERED 3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447 · #9 DELIVERED 14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078
 Repository: https://github.com/andrean9/payproof
 Dashboard: https://andrean9.github.io/payproof/
-Run instructions: see README — clone, `cargo test`, then
-`python3 scripts/agent_e2e.py` replays the agent flow on testnet.
+Video: https://youtu.be/5fMfkQdxA80 (v2 demo; v3 evidence is on the dashboard)
+Run instructions: see README — `cargo test`, then
+`python3 scripts/agent_e2e_v3.py` replays x402 + tamper + schema + latency.

@@ -1,0 +1,31 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (target/debug/build/payproof/f950bd327f942d5e/out/payproof-f950bd327f942d5e)
+
+running 24 tests
+test aead::tests::rfc8439_aead_vector ... ok
+test aead::tests::roundtrip_and_tamper ... ok
+test schema::tests::rejects_brace_shaped_garbage ... ok
+test schema::tests::rejects_missing_or_insane_fields ... ok
+test schema::tests::accepts_valid_report ... ok
+test test::bump_reextends_ttl_permissionlessly ... ok
+test test::deliver_after_deadline_is_rejected ... ok
+test test::archived_escrow_auto_restores_and_settles ... ok
+test test::delivered_via_confirm_releases_funds ... ok
+test test::delivered_via_finalize_after_challenge_window ... ok
+test test::dispute_fraud_payload_refunds_buyer ... ok
+test test::dispute_after_challenge_window_is_rejected ... ok
+test test::dispute_honest_payload_releases_to_seller ... ok
+test test::dispute_tampered_ciphertext_fails_aead_tag_and_refunds ... ok
+test test::expired_deadline_refunds_buyer ... ok
+test test::dispute_wrong_ciphertext_is_rejected ... ok
+test test::insufficient_token_balance_create_fails ... ok
+test test::invalid_quote_is_rejected ... ok
+test test::dispute_schema_invalid_payload_refunds ... ok
+test test::long_deadline_escrow_still_settles ... ok
+test test::ttl_extended_to_cover_deadline_plus_challenge ... ok
+test test::settled_escrow_cannot_settle_twice ... ok
+test test::unauthorized_parties_are_rejected ... ok
+test test::wrong_key_refunds_buyer_immediately ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+

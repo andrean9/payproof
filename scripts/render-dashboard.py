@@ -27,6 +27,13 @@ counts = {s: sum(1 for e in ev["escrows"] if e["status"] == s) for s in range(4)
 assert total == sum(counts.values()), "accounting does not reconcile"
 
 d, r, x = by_status[1], by_status[2], by_status[3]
+v3 = mf["v3"]
+stats = v3["settlement_stats"]
+assert stats["n"] == len(stats["samples"]) >= 5
+v3_rows = "".join(
+    f'<tr><td>{e["id"]}</td><td>{e["verdict"]}</td><td>{e["via"]}</td>'
+    f'<td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/{e["settle_tx"]}">{e["settle_tx"][:12]}…</a></td></tr>'
+    for e in v3["escrows"])
 repl = {
     "__CONTRACT_ID__": mf["contract_id"],
     "__SETTLE_SECONDS__": f"{mf['settle_seconds_measured']:.1f}",
@@ -46,6 +53,12 @@ repl = {
     "__SAMPLE_PAYLOAD_JS__": d["payload"].replace('"', '\\"'),
     "__SAMPLE_HASH__": d["payload_hash"],
     "__LEDGER_JSON__": json.dumps(ev["escrows"]),
+    "__V3_CONTRACT__": v3["contract_id"],
+    "__V3_N__": str(stats["n"]),
+    "__V3_MEDIAN__": f"{stats['median_seconds']:.2f}",
+    "__V3_MIN__": f"{stats['min_seconds']:.2f}",
+    "__V3_MAX__": f"{stats['max_seconds']:.2f}",
+    "__V3_ROWS__": v3_rows,
 }
 for k, v in repl.items():
     assert k in html, f"placeholder {k} not in template"

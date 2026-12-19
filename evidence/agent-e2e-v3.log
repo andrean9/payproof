@@ -1,0 +1,649 @@
+$ stellar keys address buyer
+GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar keys address buyer
+GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar keys address seller
+GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar keys address seller
+GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar keys address buyer
+GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar keys address seller
+GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+buyer-agent=GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH
+seller-agent=GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N
+$ stellar contract build
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/home/hatch/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.1.0 cargo rustc --manifest-path=contracts/payproof/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: function `encrypt` is never used
+   --> contracts/payproof/src/aead.rs:219:8
+    |
+219 | pub fn encrypt(
+    |        ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `payproof` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.25s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/payproof.wasm (18260 bytes optimized (original size was 21066 bytes))
+    Wasm Hash: c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c
+    Wasm Size: 18260 bytes optimized (original size was 21066 bytes)
+    Exported Functions: 10 found
+      • accept
+      • bump
+      • confirm
+      • count
+      • deliver
+      • dispute
+      • expire
+      • finalize
+      • get
+      • quote
+✅ Build Complete
+
+
+$ stellar contract deploy --wasm /home/hatch/workspace/payproof/target/wasm32v1-none/release/payproof.wasm --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015
+CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 1db012f785f072e805b83308e90901db046798831e9bd8228260166c7ad8d479
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/1db012f785f072e805b83308e90901db046798831e9bd8228260166c7ad8d479
+ℹ️  Deploying contract using wasm hash c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 21b54ab839ec9e49de60b8fee031b779785902ab67a1a6c92fb6ec9a0dbeeeec
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/21b54ab839ec9e49de60b8fee031b779785902ab67a1a6c92fb6ec9a0dbeeeec
+🔗 https://lab.stellar.org/r/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM
+✅ Deployed!
+
+contract_v3=CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM wasm_sha256=c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0 --ciphertext_hash f06739cb39b285fd0726e12011d9fe6664b36b30c40061f9c7cdc0f7939b4143 --key_hash 7712b69afe7441ad2d8e8f538303c212ed2a2aae2e45f20f7d2531ccf620c2b9 --schema_id 1 --payload_len 56 --nonce c6ad0db3291a9e441c0edae2 --deadline 1797659565 --challenge_secs 600
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e62a6b885aa7949ebc772e90047bbe6738035b18f40cfd4b6fc62a6bd2043d91
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e62a6b885aa7949ebc772e90047bbe6738035b18f40cfd4b6fc62a6bd2043d91
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 1, amount: "10000000"
+
+x402 402 challenge ok quote=1
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 1
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0b27bf38ed7518de846824b518c9f84aa4e6efcbc04d220b8cf1a08099fffb19
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0b27bf38ed7518de846824b518c9f84aa4e6efcbc04d220b8cf1a08099fffb19
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 1 --key 254e10039db421e4ce39d05a79fddd89408766211d70be0480b88e74dd04c788
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 33f46598eca888f6fcb29e1e62aee25817e7ca7a93cf74e90d5918a0a150c419
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/33f46598eca888f6fcb29e1e62aee25817e7ca7a93cf74e90d5918a0a150c419
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 1
+
+x402 resource delivered, AEAD+schema ok, payment-response tx=33f46598eca888f6fcb29e1e62aee25817e7ca7a93cf74e90d5918a0a150c419
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 1
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 1, amount: "10000000"
+
+escrow 1 DELIVERED via=x402 tx=227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671 settle=10.03s
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0 --ciphertext_hash eaa571c3c73a85a9c11ecba580e4e93fb91d7040a1aa1693b31af76b2d9c0038 --key_hash a6920c81d498d6483051f81f4ad309d25b6b3c499deb69be9d0ee4b6c7c26e9a --schema_id 1 --payload_len 56 --nonce 1a83a3f1bb876a5d3036e9cd --deadline 1797659606 --challenge_secs 600
+2
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 72f441aa9b60176c2aae190297af3814e9917438b60beb5dcc5c89691f864a86
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/72f441aa9b60176c2aae190297af3814e9917438b60beb5dcc5c89691f864a86
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 2, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 2
+2
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 01d1a94b5d1c221315e1dace12979e411f87b7a063b8c03439f3b9521490af24
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/01d1a94b5d1c221315e1dace12979e411f87b7a063b8c03439f3b9521490af24
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 2 --key 98df8f6948bc4587c4d1384099f28c8c9e9901de5f06953ce191d9c781092d7d
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 219227741ea63d16ca4efe6b3cd711a791987531528db1c61c525be7ef8f8009
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/219227741ea63d16ca4efe6b3cd711a791987531528db1c61c525be7ef8f8009
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 2
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- dispute --id 2 --ciphertext 07e1467fb45f272e69eec8c286b95f140194a4fc0adc26f9088f899e0c5d6ac68d390ef9f0230b27de162283e477202f7b21c5a7f11f50d53792e1febb3a867b39ec463559a75eaa
+2
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Refunded (refunded), id: 2, amount: "10000000"
+
+escrow 2 REFUNDED via=aead-tamper-dispute tx=c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash 7bdd02c92bc43e9449c2674e25d2ce245c800bebe9c36fb8ca68dc7be8ce87a3 --ciphertext_hash 5c82213d44b3fa3fd9290ee4d11f288edb4099da10823cf3f2b627c0cf119253 --key_hash 623eca55425af800a0a39ccf4b5e0e82a3dd485726d8b613ec46dbc1052ece64 --schema_id 1 --payload_len 31 --nonce 2ad8a65f4dbfc8ed7decf7ab --deadline 1797659646 --challenge_secs 600
+3
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 910c83d8756937e4cad81c04d5590a5866cfb110e0f894166c9ab009b7eccd48
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/910c83d8756937e4cad81c04d5590a5866cfb110e0f894166c9ab009b7eccd48
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 3, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 3
+3
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 39ac152d3b482ea0dfa672cc370c0296ec7bc1b5b5a742191f2b26233ca26c34
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/39ac152d3b482ea0dfa672cc370c0296ec7bc1b5b5a742191f2b26233ca26c34
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 3 --key 517600eefd016c4beff426b34da82e786974406c35da6feb3b8bf8335b3463dc
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 14e70c79ae8f4e5c532c84866ecb67d3dfb3e95bd720baa4e750cd6fbfc05436
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/14e70c79ae8f4e5c532c84866ecb67d3dfb3e95bd720baa4e750cd6fbfc05436
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 3
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- dispute --id 3 --ciphertext da974be436b314d515038facef4724add784033962a14c5d4a6f44576409bed1aea850f2242028876a19c12880b472
+2
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Refunded (refunded), id: 3, amount: "10000000"
+
+escrow 3 REFUNDED via=schema-invalid-dispute tx=67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash 59d1ac1288460a7fae9c4d017c6f98ed119c980a68475bd9d034aed4adaf76c9 --ciphertext_hash 0f5de7e484359c7213850a35ac8f17a9072f50c038b23dcc053407ca9393ee68 --key_hash 8d791a9e74adaadfdc43d97a702ab6e41ad244c558764742c9959785b9e27315 --schema_id 1 --payload_len 59 --nonce 1afae56cafe6a959ded8f6cb --deadline 1797659686 --challenge_secs 600
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: a7c95f5651a5954b10db1fff287cc6c7ff225f26f778321104198320fa201725
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/a7c95f5651a5954b10db1fff287cc6c7ff225f26f778321104198320fa201725
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 4, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 4
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3b17e0ac6ec40d17fa968027e9b3a9979bfb720b166d724c5247fe1b003fd636
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3b17e0ac6ec40d17fa968027e9b3a9979bfb720b166d724c5247fe1b003fd636
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 4 --key e61fd9aa49a65675e3f71ba2d3f24db996abfba5bdbd6f76697c6f2593b84d1f
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: fe69b962fc541357c677cae0b007d8d89320cbae09b1fde0fe3f61439ad4be09
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/fe69b962fc541357c677cae0b007d8d89320cbae09b1fde0fe3f61439ad4be09
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 4
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 4
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 4, amount: "10000000"
+
+escrow 4 DELIVERED via=agent-latency-sample tx=d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8 settle=12.67s
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash 4d90774a240ae4fc7e17c8ac4a0fa48639874c6af2302e44588ffa300e483d48 --ciphertext_hash 0a1dbba78763458f3c481cbf56ea2d1abca343f20626b3b1eef517085aaf5539 --key_hash a213cf952423f1d268e3c794cb1a40d89c6e75c071105e263b88599544bc56bf --schema_id 1 --payload_len 59 --nonce 32c42028c78a9fc65a54e128 --deadline 1797659728 --challenge_secs 600
+5
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f0b8035415adba7efb85977773f7cdcb916c1f54b0e77da0e8ae3b5d705796d2
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f0b8035415adba7efb85977773f7cdcb916c1f54b0e77da0e8ae3b5d705796d2
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 5, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 5
+5
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 24cb08e3d0ee34727a0d91c8952bc2307a60e1f636279664bbdd9b22caea2a65
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/24cb08e3d0ee34727a0d91c8952bc2307a60e1f636279664bbdd9b22caea2a65
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 5 --key 456b0a8063fb2d5f1df03092d791cb14a3dd619cea7c9e46699964790fc322f2
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f0055d71d9a3c40f91d844596125b77999d3d741303056bf6181a6ee95ce37dc
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f0055d71d9a3c40f91d844596125b77999d3d741303056bf6181a6ee95ce37dc
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 5
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 5
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 5, amount: "10000000"
+
+escrow 5 DELIVERED via=agent-latency-sample tx=a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc settle=9.63s
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash 9c0498da7081ae507d057720e9df47f77c1d19507780d44b384e6da67d437480 --ciphertext_hash a2e2d58883cdd019bf1ee182d3ff38bb28021bdbe790c469e0e88ad56aa01159 --key_hash 6ef90ba16f322b3afe3d9e6934162fcd37158dbee65d5eabe28ab372cf8aee20 --schema_id 1 --payload_len 59 --nonce 5a742c7ea02bf0f1788bedcb --deadline 1797659765 --challenge_secs 600
+6
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 915321af0fd74f9f33783c7acd58c8833859beb11c918d49f31f3791e4cfc6e1
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/915321af0fd74f9f33783c7acd58c8833859beb11c918d49f31f3791e4cfc6e1
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 6, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 6
+6
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: a7379fc5e225f8eecb1520ee1dd0f3e59a2048e0e912fa6ea01140865ad3b8a7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/a7379fc5e225f8eecb1520ee1dd0f3e59a2048e0e912fa6ea01140865ad3b8a7
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 6 --key 0b4d9e4bf2df7a4de59c83745a11a950bba5a240ed07efe2a6a3a9079cd4f8be
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 375ee70696e3c8bfce5c19d659dcb4bbbc0956ca1d545bafe01d512440c8fea0
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/375ee70696e3c8bfce5c19d659dcb4bbbc0956ca1d545bafe01d512440c8fea0
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 6
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 6
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 6, amount: "10000000"
+
+escrow 6 DELIVERED via=agent-latency-sample tx=05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2 settle=7.59s
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash e458d072bd05bb7ea4d9d14c67e04e2153c018f92eac1140f84babdad1b0ae22 --ciphertext_hash 0b2a5c062bb5f6ed088a59a5cd739d47c8a80a0df91df21c6441ea7a0a417b29 --key_hash 098bedd7aebc5b9e9e52e5e9b8d8b354e98052aead98640286abadf401bdc660 --schema_id 1 --payload_len 59 --nonce 4e7863532e8a2225ac579226 --deadline 1797659805 --challenge_secs 600
+7
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 96871e76f0143e67a757956ce5e1a5a076912adc6130ea401bc0868d71136d49
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/96871e76f0143e67a757956ce5e1a5a076912adc6130ea401bc0868d71136d49
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 7, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 7
+7
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0ce544099558cedafbcc896f2adeb9ef9ba7c10dbbafb192c69968ba09a8017f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0ce544099558cedafbcc896f2adeb9ef9ba7c10dbbafb192c69968ba09a8017f
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 7 --key cea6da9a23535c8d4e5ebc3ff8010da697e7c3efb8dbafe3b19fca32fa1c2a4e
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8f2eda2fc96f5a7e2ea5b8466d3626e7a4b205c6d33dba016677d68c9c661288
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8f2eda2fc96f5a7e2ea5b8466d3626e7a4b205c6d33dba016677d68c9c661288
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 7
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 7
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 7, amount: "10000000"
+
+escrow 7 DELIVERED via=agent-latency-sample tx=8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9 settle=9.85s
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash 0f90b1eefaba7e10588d18f30853265e2702ccb118cf62f46f1793f6bc098fd9 --ciphertext_hash f174bcba1cef35cfc81fe972c4bf0f80b02338d4431cb67ee431c386824c0a57 --key_hash c6874ed32ad0b3faf68ce11f8eca759e0cdf6b2ad0e28c06209b58eea14a5cb0 --schema_id 1 --payload_len 59 --nonce 37874f96cf3fa9f0599720c6 --deadline 1797659845 --challenge_secs 600
+8
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 57b89a4d87343e2b809385522f1763c4b36e87537a4eb2f914ac035b94d6df3f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/57b89a4d87343e2b809385522f1763c4b36e87537a4eb2f914ac035b94d6df3f
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 8, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 8
+8
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8796b24f1e1d10fe9bdad6c40eed1c790acbc96b676501321d049fb0f9351193
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8796b24f1e1d10fe9bdad6c40eed1c790acbc96b676501321d049fb0f9351193
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 8 --key 74a2f9b3773c8b6c7d8268acdcff5121b996846c135fec416f6c038c6739a818
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: d99bc9ce6aa130a3bb3131f87ded434c9c4c09b47703d8e132b21f6addc512d0
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/d99bc9ce6aa130a3bb3131f87ded434c9c4c09b47703d8e132b21f6addc512d0
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 8
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 8
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 8, amount: "10000000"
+
+escrow 8 DELIVERED via=agent-latency-sample tx=3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447 settle=7.66s
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash 5355f1e3b8370573da7062a3d07f95661e12ce96b65e8793569fc351643a0f8e --ciphertext_hash d1f4dd3eac1d821356e6c0ed6ea2c507d828540d096c0e17cdc9959c4dcdea24 --key_hash a2c1747271d7a7f11fc54d8ee017c8c48debfc29a27650dd37a1283eb2169509 --schema_id 1 --payload_len 59 --nonce 4cb2b868f24ecc3c2cb5ecd7 --deadline 1797659885 --challenge_secs 600
+9
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0aa42af3f1a03ae2f008573cd0e6b81b84b04db7ae4e6a8c85740f3bb4842c82
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0aa42af3f1a03ae2f008573cd0e6b81b84b04db7ae4e6a8c85740f3bb4842c82
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 9, amount: "10000000"
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 9
+9
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 7a2cb296c88b22dbc59213f3c561ae465201138620c309f6ce87d93d05fcd88b
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/7a2cb296c88b22dbc59213f3c561ae465201138620c309f6ce87d93d05fcd88b
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- deliver --id 9 --key a531d861f4bf3935688b0fea07929de8b0857bafed5f70392255a349c3d182df
+4
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 4dd958bf081fbfcf79592a1983031235d684cffdab104cc40171e5fede4b9b72
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/4dd958bf081fbfcf79592a1983031235d684cffdab104cc40171e5fede4b9b72
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: KeyRevealed (key_revealed), id: 9
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- confirm --id 9
+1
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Delivered (delivered), id: 9, amount: "10000000"
+
+escrow 9 DELIVERED via=agent-latency-sample tx=14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078 settle=7.11s
+{
+  "samples": [
+    10.03,
+    12.67,
+    9.63,
+    7.59,
+    9.85,
+    7.66,
+    7.11
+  ],
+  "n": 7,
+  "median_seconds": 9.63,
+  "min_seconds": 7.11,
+  "max_seconds": 12.67,
+  "method": "confirm submit -> confirmed via Stellar CLI, per sample, testnet"
+}
+v3 done contract=CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM escrows=9

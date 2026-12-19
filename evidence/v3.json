@@ -1,0 +1,114 @@
+{
+  "network": "testnet",
+  "contract_id": "CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM",
+  "wasm_sha256": "c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c",
+  "buyer": "GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH",
+  "seller": "GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N",
+  "cipher": "ChaCha20-Poly1305 AEAD (RFC 8439), AAD payproof-v3",
+  "schema": "schema 1 full JSON parse + required symbol/price/source sanity, enforced in contract dispute",
+  "x402": {
+    "transcript_steps": [
+      "402-challenge",
+      "payment-retry",
+      "resource-delivered"
+    ],
+    "scheme": "exact + payproof escrow extension",
+    "network": "stellar:testnet",
+    "facilitator": "none; self-verified on-chain, not Coinbase facilitator compatible"
+  },
+  "escrows": [
+    {
+      "id": 1,
+      "verdict": "DELIVERED",
+      "via": "x402",
+      "settle_tx": "227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671",
+      "settle_seconds": 10.03,
+      "payload_hash": "d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0",
+      "accept_tx": "0b27bf38ed7518de846824b518c9f84aa4e6efcbc04d220b8cf1a08099fffb19",
+      "deliver_tx": "33f46598eca888f6fcb29e1e62aee25817e7ca7a93cf74e90d5918a0a150c419"
+    },
+    {
+      "id": 2,
+      "verdict": "REFUNDED",
+      "via": "aead-tamper-dispute",
+      "settle_tx": "c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9",
+      "payload_hash": "d99b784c0d1f095eb705090141898ac5358ec4a77b0b6e376ff7cd52dbcb0ee0"
+    },
+    {
+      "id": 3,
+      "verdict": "REFUNDED",
+      "via": "schema-invalid-dispute",
+      "settle_tx": "67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c",
+      "payload_hash": "7bdd02c92bc43e9449c2674e25d2ce245c800bebe9c36fb8ca68dc7be8ce87a3"
+    },
+    {
+      "id": 4,
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample",
+      "settle_tx": "d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8",
+      "settle_seconds": 12.67,
+      "payload_hash": "59d1ac1288460a7fae9c4d017c6f98ed119c980a68475bd9d034aed4adaf76c9"
+    },
+    {
+      "id": 5,
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample",
+      "settle_tx": "a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc",
+      "settle_seconds": 9.63,
+      "payload_hash": "4d90774a240ae4fc7e17c8ac4a0fa48639874c6af2302e44588ffa300e483d48"
+    },
+    {
+      "id": 6,
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample",
+      "settle_tx": "05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2",
+      "settle_seconds": 7.59,
+      "payload_hash": "9c0498da7081ae507d057720e9df47f77c1d19507780d44b384e6da67d437480"
+    },
+    {
+      "id": 7,
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample",
+      "settle_tx": "8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9",
+      "settle_seconds": 9.85,
+      "payload_hash": "e458d072bd05bb7ea4d9d14c67e04e2153c018f92eac1140f84babdad1b0ae22"
+    },
+    {
+      "id": 8,
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample",
+      "settle_tx": "3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447",
+      "settle_seconds": 7.66,
+      "payload_hash": "0f90b1eefaba7e10588d18f30853265e2702ccb118cf62f46f1793f6bc098fd9"
+    },
+    {
+      "id": 9,
+      "verdict": "DELIVERED",
+      "via": "agent-latency-sample",
+      "settle_tx": "14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078",
+      "settle_seconds": 7.11,
+      "payload_hash": "5355f1e3b8370573da7062a3d07f95661e12ce96b65e8793569fc351643a0f8e"
+    }
+  ],
+  "settlement_stats": {
+    "samples": [
+      10.03,
+      12.67,
+      9.63,
+      7.59,
+      9.85,
+      7.66,
+      7.11
+    ],
+    "n": 7,
+    "median_seconds": 9.63,
+    "min_seconds": 7.11,
+    "max_seconds": 12.67,
+    "method": "confirm submit -> confirmed via Stellar CLI, per sample, testnet"
+  },
+  "honest_limits": [
+    "no external users yet",
+    "no head-to-head benchmark vs OrbitGuard/Tollbooth",
+    "hash+schema do not prove data truth"
+  ]
+}

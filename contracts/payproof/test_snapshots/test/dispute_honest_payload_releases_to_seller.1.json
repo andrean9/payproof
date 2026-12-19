@@ -73,7 +73,7 @@
                   "bytes": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd"
                 },
                 {
-                  "bytes": "a1da44ac8010e9e5a45c23eb5a8a1e8e587182f4e0727c856dd29782142020ef"
+                  "bytes": "b111010e11edecbf85fb76da7da81631a80e74f5d58b7e262cb1a8b58edad711"
                 },
                 {
                   "bytes": "4bb06f8e4e3a7715d201d573d0aa423762e55dabd61a2c02278fa56cc6d294e0"
@@ -83,6 +83,9 @@
                 },
                 {
                   "u32": 56
+                },
+                {
+                  "bytes": "030303030303030303030303"
                 },
                 {
                   "u64": "1700003600"
@@ -172,7 +175,7 @@
                   "u64": "1"
                 },
                 {
-                  "bytes": "a2c1f83e58601f61752e54eb25b49dc4f0f7b02592c5b86f5a215c85cef24d1874e95027be94bc0444563eff3fc8b70fcab11bf521189383"
+                  "bytes": "90843e1efbf637957b01b38587a44a1ddee469dadfee859732bafcff6ae8048c79b6714d82631625fc9328be94a25a7ad1901adbad1173d4d382023b16a6643dc6f5ffb07a0b3c89"
                 }
               ]
             }
@@ -383,7 +386,7 @@
                       "symbol": "ciphertext_hash"
                     },
                     "val": {
-                      "bytes": "a1da44ac8010e9e5a45c23eb5a8a1e8e587182f4e0727c856dd29782142020ef"
+                      "bytes": "b111010e11edecbf85fb76da7da81631a80e74f5d58b7e262cb1a8b58edad711"
                     }
                   },
                   {
@@ -400,6 +403,14 @@
                     },
                     "val": {
                       "bytes": "4bb06f8e4e3a7715d201d573d0aa423762e55dabd61a2c02278fa56cc6d294e0"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "nonce"
+                    },
+                    "val": {
+                      "bytes": "030303030303030303030303"
                     }
                   },
                   {

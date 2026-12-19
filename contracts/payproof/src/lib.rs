@@ -4,9 +4,10 @@
 //! Honest framing: this contract does NOT judge data quality. It enforces
 //! a commitment both parties signed before funds moved:
 //!
-//! 1. The seller agent encrypts the payload off-chain (XOR keystream,
-//!    block i = SHA-256(key || i_be32)) and sends only the ciphertext to
-//!    the buyer agent. Plaintext never touches the chain.
+//! 1. The seller agent encrypts the payload off-chain with
+//!    ChaCha20-Poly1305 AEAD (RFC 8439) and sends only the sealed
+//!    ciphertext (ciphertext || 16-byte tag) to the buyer agent.
+//!    Plaintext never touches the chain.
 //! 2. `create` locks funds against three commitments both buyer and
 //!    seller authorize: SHA-256(plaintext), SHA-256(ciphertext), and
 //!    SHA-256(key), plus an agreed schema id and exact payload length.
@@ -19,8 +20,10 @@
 //!    either `confirm`s (DELIVERED), stays silent (`finalize` after the
 //!    window releases funds), or `dispute`s with the ciphertext. A
 //!    dispute is decided by the contract itself: it checks the
-//!    ciphertext hash, decrypts with the revealed key, and verifies the
-//!    plaintext hash and schema shape. Fraud refunds the buyer; a false
+//!    ciphertext hash, AEAD-decrypts with the revealed key (a tampered
+//!    ciphertext fails the Poly1305 tag), and verifies the plaintext
+//!    hash and the full payload schema (valid JSON + required sane
+//!    fields for schema 1). Fraud refunds the buyer; a false
 //!    dispute releases funds to the seller immediately. Disputing trades
 //!    payload privacy for a refund — only the buyer can choose that.
 //! 5. Silence past the deadline: anyone triggers EXPIRED refund.
@@ -44,7 +47,8 @@ pub const STATUS_EXPIRED: u32 = 3;
 pub const STATUS_KEY_REVEALED: u32 = 4;
 pub const STATUS_QUOTED: u32 = 5;
 
-/// Schema 1: JSON object payload, 16..=4096 bytes, `{` ... `}` shaped.
+/// Schema 1: JSON price report, 16..=4096 bytes; dispute validation
+/// parses the JSON fully and requires sane symbol/price/source.
 pub const SCHEMA_JSON_OBJECT: u32 = 1;
 /// Schema 2: UTF-8 text report, 32..=4096 bytes, no NUL bytes.
 pub const SCHEMA_TEXT_REPORT: u32 = 2;
@@ -89,6 +93,7 @@ pub struct Escrow {
     pub key_hash: BytesN<32>,
     pub schema_id: u32,
     pub payload_len: u32,
+    pub nonce: BytesN<12>,
     pub deadline: u64,
     pub challenge_secs: u64,
     pub revealed_key: Option<BytesN<32>>,
@@ -133,6 +138,7 @@ impl PayProof {
         key_hash: BytesN<32>,
         schema_id: u32,
         payload_len: u32,
+        nonce: BytesN<12>,
         deadline: u64,
         challenge_secs: u64,
     ) -> Result<u64, Error> {
@@ -172,6 +178,7 @@ impl PayProof {
             key_hash,
             schema_id,
             payload_len,
+            nonce,
             deadline,
             challenge_secs,
             revealed_key: None,
@@ -283,7 +290,7 @@ impl PayProof {
         escrow.buyer.require_auth();
         Self::extend_ttls(&env, id, &escrow);
 
-        if ciphertext.len() != escrow.payload_len {
+        if ciphertext.len() != escrow.payload_len + aead::TAG_LEN as u32 {
             return Err(Error::InvalidPayloadLen);
         }
         let ct_hash: BytesN<32> = env.crypto().sha256(&ciphertext).into();
@@ -291,10 +298,27 @@ impl PayProof {
             return Err(Error::CiphertextMismatch);
         }
         let key = escrow.revealed_key.clone().unwrap();
-        let plain = Self::xor_keystream(&env, &key, &ciphertext);
-        let plain_hash: BytesN<32> = env.crypto().sha256(&plain).into();
-        let honest = plain_hash == escrow.payload_hash
-            && Self::check_schema_shape(escrow.schema_id, &plain);
+        let mut sealed = [0u8; aead::MAX_PLAIN + aead::TAG_LEN];
+        ciphertext.copy_into_slice(&mut sealed[..ciphertext.len() as usize]);
+        let decrypted = aead::decrypt(
+            &key.to_array(),
+            &escrow.nonce.to_array(),
+            &sealed[..ciphertext.len() as usize],
+        );
+        let honest = match decrypted {
+            Some((plain, n)) => {
+                n as u32 == escrow.payload_len
+                    && {
+                        let plain_bytes =
+                            Bytes::from_slice(&env, &plain[..n]);
+                        let plain_hash: BytesN<32> =
+                            env.crypto().sha256(&plain_bytes).into();
+                        plain_hash == escrow.payload_hash
+                    }
+                    && Self::check_schema(escrow.schema_id, &plain[..n])
+            }
+            None => false, // Poly1305 tag failure: tampered ciphertext
+        };
         if honest {
             Self::settle_delivered(&env, id, &mut escrow);
             Ok(STATUS_DELIVERED)
@@ -409,41 +433,15 @@ impl PayProof {
         Ok(())
     }
 
-    fn check_schema_shape(schema_id: u32, plain: &Bytes) -> bool {
+    fn check_schema(schema_id: u32, plain: &[u8]) -> bool {
         match schema_id {
-            SCHEMA_JSON_OBJECT => {
-                plain.len() >= 16
-                    && plain.get(0) == Some(b'{')
-                    && plain.get(plain.len() - 1) == Some(b'}')
-            }
-            SCHEMA_TEXT_REPORT => {
-                plain.len() >= 32 && !plain.iter().any(|b| b == 0)
-            }
+            SCHEMA_JSON_OBJECT => schema::valid_json_price_report(plain),
+            SCHEMA_TEXT_REPORT => schema::valid_text_report(plain),
             _ => false,
         }
     }
-
-    /// XOR with keystream block i = SHA-256(key || i_be32). Symmetric:
-    /// encrypts off-chain, decrypts here during a dispute.
-    fn xor_keystream(env: &Env, key: &BytesN<32>, data: &Bytes) -> Bytes {
-        let mut out = Bytes::new(env);
-        let mut block: u32 = 0;
-        let mut offset: u32 = 0;
-        while offset < data.len() {
-            let mut seed = Bytes::from_array(env, &key.to_array());
-            seed.extend_from_array(&block.to_be_bytes());
-            let stream: BytesN<32> = env.crypto().sha256(&seed).into();
-            let stream = stream.to_array();
-            let mut i: u32 = 0;
-            while i < 32 && offset + i < data.len() {
-                out.push_back(data.get(offset + i).unwrap() ^ stream[i as usize]);
-                i += 1;
-            }
-            offset += 32;
-            block += 1;
-        }
-        out
-    }
 }
 
+mod aead;
+mod schema;
 mod test;
