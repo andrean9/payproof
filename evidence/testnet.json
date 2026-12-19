@@ -1,32 +1,71 @@
 {
   "network": "testnet",
-  "contract_id": "CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T",
+  "contract_id": "CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC",
   "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
   "buyer": "GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH",
   "seller": "GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N",
-  "settle_seconds": 7.2,
+  "settle_seconds": 12.4,
+  "wasm_sha256": "1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998",
   "escrows": [
     {
       "id": 1,
       "status": 1,
+      "verdict": "DELIVERED",
       "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd",
-      "settle_tx": "38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b",
+      "settle_tx": "96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f",
       "payload": "{\"symbol\":\"XLM\",\"price\":\"0.42\",\"source\":\"payproof-demo\"}",
       "amount": "1 XLM"
     },
     {
       "id": 2,
       "status": 2,
-      "payload_hash": "bfacdd2bf3c618be0279fa7260a6fc184dd2465dff228c7f7dc67aa19c165071",
-      "settle_tx": "939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e",
+      "verdict": "REFUNDED",
+      "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd",
+      "settle_tx": "7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124",
       "amount": "1 XLM"
     },
     {
       "id": 3,
       "status": 3,
-      "payload_hash": "39275c3ab3d9a23ba5da76050be6cc0c2a5a31d6524262f7e2af080a90ec61d4",
-      "settle_tx": "3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb",
+      "verdict": "EXPIRED",
+      "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd",
+      "settle_tx": "1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396",
       "amount": "1 XLM"
+    },
+    {
+      "id": 4,
+      "status": 2,
+      "verdict": "REFUNDED",
+      "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd",
+      "settle_tx": "73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785",
+      "amount": "1 XLM",
+      "via": "dispute-fraud"
+    },
+    {
+      "id": 5,
+      "status": 0,
+      "verdict": "PENDING",
+      "payload_hash": "103bf3f237cd457ef6ad07a034551ef04d07dafee68b41892d0daf81218b31fd",
+      "settle_tx": "504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7",
+      "amount": "1 XLM",
+      "via": "bump-ttl",
+      "deadline_days": 30
     }
-  ]
+  ],
+  "ttl_evidence": {
+    "escrow_id": 5,
+    "extend_to_ledgers": 536362,
+    "before": {
+      "latest_ledger": 6325903,
+      "escrow_live_until": 6862267,
+      "instance_live_until": 6862267
+    },
+    "after": {
+      "latest_ledger": 6325905,
+      "escrow_live_until": 6862267,
+      "instance_live_until": 6862267
+    },
+    "bump_tx": "504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7",
+    "create_tx": "96fdf1c98a31a073d7002973ecec64519c211a0b21964a81ba579bf698650bf7"
+  }
 }

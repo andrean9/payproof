@@ -142,9 +142,10 @@
       <div>
         <p class="eyebrow">Escrow for agent-to-agent data</p>
         <h1>Agents pay only for <span class="pay">delivered</span> data.</h1>
-        <p class="lede">One Soroban contract locks a buyer agent's funds against the
-        SHA-256 hash of the promised payload. <b>Match: the seller is paid.
-        Mismatch or silence: the buyer is refunded.</b> No trusted middleman decides.</p>
+        <p class="lede">A seller agent signs a hash commitment; a buyer agent locks funds
+        against it. The payload stays encrypted off-chain — only the key is revealed.
+        <b>Delivered as committed: the seller is paid. Fraud, wrong key, or silence:
+        the buyer is refunded.</b> No trusted middleman decides.</p>
         <p class="accounting">Accounting: __TOTAL_ESCROWS__ escrows created =
           __N_DELIVERED__ delivered + __N_REFUNDED__ refunded + __N_EXPIRED__ expired
           + __N_PENDING__ pending. <b>Zero unexplained.</b></p>
@@ -178,12 +179,12 @@
     <section class="verdicts" aria-label="Three verdicts, live on testnet">
       <article class="card delivered">
         <h3>DELIVERED</h3>
-        <p>Payload hash matched. Funds released to the seller.</p>
+        <p>Key revealed, buyer decrypted off-chain and confirmed. Funds released.</p>
         <p class="mono">escrow #__ID_DELIVERED__<br>tx <a href="https://stellar.expert/explorer/testnet/tx/__TX_DELIVERED__">__TX_DELIVERED_SHORT__</a></p>
       </article>
       <article class="card refunded">
         <h3>REFUNDED</h3>
-        <p>Payload hash did not match. Buyer refunded in the same call.</p>
+        <p>Wrong key refunded instantly; a fraud payload was caught by on-chain dispute.</p>
         <p class="mono">escrow #__ID_REFUNDED__<br>tx <a href="https://stellar.expert/explorer/testnet/tx/__TX_REFUNDED__">__TX_REFUNDED_SHORT__</a></p>
       </article>
       <article class="card expired">
@@ -210,10 +211,24 @@
     <tbody id="ledger"></tbody>
   </table>
 
-  <h2>3. Run it</h2>
+  <h2>3. Privacy, validation, TTL — the audit fixes</h2>
+  <p><b>Privacy:</b> plaintext never touches the chain. The seller encrypts off-chain
+  and the buyer holds only ciphertext; <span class="mono">deliver</span> reveals just
+  the key, useless without the ciphertext. Only a buyer-chosen dispute publishes
+  ciphertext, trading privacy for a refund.</p>
+  <p><b>Validation:</b> quotes carry a schema id and exact payload length; empty or
+  out-of-schema payloads cannot be created. In a dispute the contract itself decrypts
+  and checks plaintext hash + schema shape. Honest limit: PayProof enforces the signed
+  commitment, it does not judge data quality.</p>
+  <p><b>TTL:</b> every call extends escrow + instance storage past deadline + challenge
+  window, <span class="mono">bump</span> re-extends permissionlessly, and archived
+  entries auto-restore inside the settlement transaction (protocol 23). All three
+  paths are covered by the 17-test suite.</p>
+
+  <h2>4. Run it</h2>
   <p>Contract: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/__CONTRACT_ID__">__CONTRACT_ID__</a></span></p>
-  <p>Clone the repository, run <span class="mono">cargo test</span> for the three-verdict
-  test suite, then replay the verdicts on testnet with the script in the README.
+  <p>Clone the repository, run <span class="mono">cargo test</span> for the 17-test
+  adversarial suite, then replay the agent flow on testnet with the script in the README.
   Judges can verify every number on this page against the chain.</p>
 
   <footer>PayProof — built during Stellar Hacks: Full Orbit. Testnet only; no real funds.</footer>

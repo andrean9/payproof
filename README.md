@@ -4,76 +4,117 @@
 testnet-live.**
 
 Agent payment tools prove that money moved. They do not prove the buyer
-received what was promised. PayProof closes that gap: a buyer agent locks
-funds in a Soroban escrow together with the SHA-256 hash of the promised
-data payload and a deadline. Every escrow settles in exactly one verdict:
+received what was promised. PayProof is a **hash-commitment escrow**: it
+enforces the exact commitment both agents signed before funds moved. It
+does not judge data quality — no contract can — and it says so plainly.
+
+## How it works
+
+1. **Quote.** The seller agent encrypts the payload off-chain (XOR
+   keystream, block *i* = SHA-256(key ‖ i_be32)) and sends only the
+   ciphertext to the buyer agent. `quote` records the signed terms
+   on-chain: SHA-256(plaintext), SHA-256(ciphertext), SHA-256(key),
+   schema id, exact payload length, price, deadline, challenge window.
+   Empty or out-of-schema payloads cannot be quoted.
+2. **Accept.** The buyer agent locks funds under those exact terms.
+3. **Deliver.** The seller reveals the key on-chain. The key alone is
+   useless to anyone who does not already hold the ciphertext, so the
+   payload stays private. Wrong key: immediate `REFUNDED`.
+4. **Settle.** The buyer decrypts off-chain and `confirm`s
+   (`DELIVERED`), stays silent (`finalize` after the challenge window
+   releases funds), or `dispute`s with the ciphertext. The contract
+   itself checks the ciphertext hash, decrypts with the revealed key,
+   and verifies plaintext hash + schema shape: fraud refunds the buyer,
+   a false dispute releases funds to the seller immediately. Disputing
+   is the only path that publishes ciphertext — the buyer's choice,
+   trading privacy for a refund.
+5. **Expire.** Silence past the deadline: anyone triggers `EXPIRED`.
 
 | Verdict | Trigger | Funds |
 |---|---|---|
-| `DELIVERED` | Seller submits a payload whose hash matches | Released to seller |
-| `REFUNDED` | Seller submits a payload whose hash does not match | Returned to buyer immediately |
-| `EXPIRED` | Deadline passes with no delivery; anyone triggers | Returned to buyer |
+| `DELIVERED` | Key revealed; buyer confirms, window passes, or dispute proves honest | Released to seller |
+| `REFUNDED` | Wrong key, or dispute proves fraud | Returned to buyer |
+| `EXPIRED` | Deadline passes with no key revealed | Returned to buyer |
 
-No trusted middleman decides the outcome — the hash and the ledger clock
-do. Every verdict is stored on-chain and emitted as an event, so any
-third party can audit it.
+## Storage TTL (audit fix)
+
+Every entry point extends the escrow record and contract instance to
+cover deadline + challenge window + buffer, capped at the network
+maximum. `bump(id)` re-extends permissionlessly for long-lived
+escrows. If an entry still archives, protocol 23 automatic restoration
+restores it inside the settlement transaction. Tests cover all three:
+TTL coverage assertion, permissionless bump, and archived-entry
+settlement.
 
 ## Live on Stellar testnet
 
-- Contract: `CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T`
-  ([explorer](https://stellar.expert/explorer/testnet/contract/CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T))
-- DELIVERED escrow #1 — tx [`38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b`](https://stellar.expert/explorer/testnet/tx/38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b)
-- REFUNDED escrow #2 — tx [`939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e`](https://stellar.expert/explorer/testnet/tx/939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e)
-- EXPIRED escrow #3 — tx [`3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb`](https://stellar.expert/explorer/testnet/tx/3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb)
-- Measured settlement (submit → confirmed): 7.2s
-- Evidence dashboard: https://andrean9.github.io/payproof/ (source `dashboard/index.html`) — recomputes the delivered
-  payload hash in the reader's own browser (self-check badge).
-- Raw evidence: `evidence/testnet.json`
+- Contract: `CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC`
+  ([explorer](https://stellar.expert/explorer/testnet/contract/CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC))
+- WASM SHA-256: `1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998` (source in this repo builds to it)
+- DELIVERED escrow #1 — tx [`96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f`](https://stellar.expert/explorer/testnet/tx/96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f)
+- REFUNDED escrow #2 (wrong key) — tx [`7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124`](https://stellar.expert/explorer/testnet/tx/7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124)
+- EXPIRED escrow #3 — tx [`1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396`](https://stellar.expert/explorer/testnet/tx/1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396)
+- REFUNDED escrow #4 (dispute caught fraud) — tx [`73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785`](https://stellar.expert/explorer/testnet/tx/73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785)
+- PENDING escrow #5 (30-day deadline, `bump` TTL evidence) — tx [`504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7`](https://stellar.expert/explorer/testnet/tx/504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7)
+- Measured settlement (submit → confirmed): 12.4s
+- Evidence dashboard: https://andrean9.github.io/payproof/ — recomputes
+  the delivered payload hash in the reader's own browser.
+- Raw evidence: `evidence/testnet.json`, `evidence/agent-e2e.log`
 
-Demo escrows lock 1 testnet XLM each (native asset contract). The escrow
-contract itself is token-agnostic: `create` takes any SEP-41 token
-address, so a stablecoin such as USDC drops in without code changes.
+Demo escrows lock 1 testnet XLM each (native asset contract). The
+contract is token-agnostic: any SEP-41 token address works, so a
+stablecoin such as USDC drops in without code changes.
 
 ## Run it
 
-Prerequisites: Rust ≥ 1.84 (`rustup target add wasm32v1-none`) and the
-Stellar CLI.
+Prerequisites: Rust ≥ 1.84 (`rustup target add wasm32v1-none`), the
+Stellar CLI, Python 3.
 
 ```sh
-# 1. Contract tests — all three verdicts, double-settle and invalid
-#    create rejection, balance assertions.
+# 1. Adversarial test suite: three verdicts, dispute fraud/honest,
+#    authorization, double-settle, schema/length/deadline bounds,
+#    TTL coverage, bump, archived-entry restoration.
 cargo test
 
 # 2. Build the WASM.
 stellar contract build
 
-# 3. Replay the three verdicts on testnet with fresh throwaway
-#    identities (friendbot-funded). Writes evidence/testnet.json.
-./scripts/demo-testnet.sh
+# 3. Replay the full agent flow on testnet (quote → accept → deliver
+#    → confirm/refund/expire/dispute/bump) with throwaway identities.
+python3 scripts/agent_e2e.py
 
-# 4. Re-render the evidence dashboard from the measured evidence.
+# 4. Re-render the evidence dashboard from measured evidence.
 python3 scripts/render-dashboard.py
 ```
 
 No secrets in the repo: the demo generates its own testnet identities
 into `.stellar-config/` (gitignored). Testnet only — no real funds.
+Behind a proxy the CLI cannot traverse, `scripts/rpc-bridge.py`
+forwards JSON-RPC locally; the demo starts it automatically.
 
 ## Contract interface
 
-`contracts/payproof/src/lib.rs` (~170 lines):
+`contracts/payproof/src/lib.rs`:
 
-- `create(buyer, seller, token, amount, payload_hash, deadline) -> id`
-  — buyer-authorized; transfers funds into escrow.
-- `deliver(id, payload) -> status` — seller-authorized; SHA-256(payload)
-  decides DELIVERED vs REFUNDED.
-- `expire(id) -> status` — permissionless after the deadline.
-- `get(id) -> Escrow`, `count() -> u64` — read the on-chain receipts.
+- `quote(buyer, seller, token, amount, payload_hash, ciphertext_hash,
+  key_hash, schema_id, payload_len, deadline, challenge_secs) -> id`
+  — seller-authorized signed terms.
+- `accept(id) -> id` — buyer-authorized; locks funds.
+- `deliver(id, key) -> status` — seller-authorized key reveal.
+- `confirm(id)`, `finalize(id)`, `dispute(id, ciphertext)`,
+  `expire(id)` — settlement paths above.
+- `bump(id) -> extend_to` — permissionless TTL maintenance.
+- `get(id) -> Escrow`, `count() -> u64` — on-chain receipts.
+
+Schemas: `1` = JSON object 16..=4096 bytes, `2` = text report
+32..=4096 bytes. Deadlines up to 180 days; challenge windows
+60s..24h.
 
 ## Who it is for
 
 Anyone selling data or API responses to agents, and any agent buying
-them: the seller is guaranteed payment for correct delivery, the buyer
-is guaranteed a refund for garbage or silence, and neither side trusts
-the other — or us.
+them: the seller is guaranteed payment for delivery as committed, the
+buyer is guaranteed a refund for fraud, wrong key, or silence, and
+neither side trusts the other — or us.
 
 Built during Stellar Hacks: Full Orbit.

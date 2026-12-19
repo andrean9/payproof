@@ -1,40 +1,47 @@
 # PayProof — DoraHacks submission draft (English, ready to paste)
 
-Do not submit without Andrean's word. Placeholders are filled from
-measured testnet evidence before proposing submit.
+Do not submit without Andrean's word.
 
 ## Project name
 PayProof
 
 ## Tagline
-Agents pay only for delivered data: Soroban escrow refunds automatically when the promised payload never arrives.
+Agents pay only for delivered data: hash-commitment escrow on Stellar, payload stays encrypted off-chain.
 
 ## Description
-PayProof is a delivery-verified escrow for agent payments on Stellar.
+PayProof is a hash-commitment escrow for agent payments on Stellar. Honest
+framing: it enforces the exact commitment both agents signed before funds
+moved; it does not judge data quality.
 
-Agent payment tools prove that money moved. They do not prove the buyer
-received what was promised. PayProof closes that gap with one Soroban
-escrow contract on testnet: a buyer agent locks funds together with the
-SHA-256 hash of the promised data payload and a deadline. When the
-seller delivers a payload whose hash matches, the contract releases the
-funds and writes an on-chain receipt. If the payload hash does not
-match, or the deadline passes in silence, the buyer is refunded
-automatically.
+A seller agent encrypts the payload off-chain and quotes signed terms
+on-chain: SHA-256 of plaintext, ciphertext, and key, plus schema id, exact
+payload length, price, deadline, and challenge window. Empty or
+out-of-schema payloads cannot be quoted. The buyer agent locks funds under
+those terms. The seller reveals only the key on-chain — useless without
+the ciphertext the buyer already holds, so plaintext never touches the
+chain. Wrong key refunds immediately. During the challenge window the
+buyer decrypts off-chain and confirms, stays silent (finalize releases),
+or disputes: the contract itself decrypts and checks plaintext hash and
+schema shape, refunding fraud and releasing honest payloads. Silence past
+the deadline expires to a refund. Every escrow ends DELIVERED, REFUNDED,
+or EXPIRED, with no trusted middleman.
 
-Every escrow ends in one of three deterministic verdicts — DELIVERED,
-REFUNDED, or EXPIRED — with no trusted middleman deciding the outcome.
-All three verdicts are live on testnet, and the evidence dashboard
-re-computes the delivered payload hash in the reader's own browser, so
-anyone can verify a verdict without trusting us.
+Storage TTL is managed on every call (escrow + instance extended past
+deadline + challenge window), `bump` re-extends permissionlessly, and
+archived entries auto-restore inside the settlement transaction
+(protocol 23) — all covered by a 17-test adversarial suite.
 
-The contract is token-agnostic (any SEP-41 token; the demo locks testnet
-XLM, a stablecoin drops in unchanged) and small enough to audit in one
-sitting, with a test suite covering all three verdicts, double-settle
-rejection, and invalid-create rejection.
+All paths are live on testnet: DELIVERED, REFUNDED (wrong key), EXPIRED,
+REFUNDED (dispute caught fraud), plus a 30-day escrow with bump TTL
+evidence. The evidence dashboard recomputes the delivered payload hash in
+the reader's own browser. Token-agnostic (any SEP-41; demo locks testnet
+XLM, a stablecoin drops in unchanged).
 
 Built during Stellar Hacks: Full Orbit. Runs on Stellar testnet.
-Contract ID: CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T
-Example transactions: DELIVERED 38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b · REFUNDED 939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e · EXPIRED 3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb
+Contract ID: CA2YGUNYJBTJCE4RIETG3EF5EISVS4OZH2PZRGZE7HFGIYVCWUCSLXGC
+WASM SHA-256: 1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998
+Transactions: DELIVERED 96b3463115d936c007bf1c8a77f8352251ac4f67a69773720c0589e249c6b82f · REFUNDED 7533f8acc6eb219cfd59d6f11148ad72ce205b8fc2e06d6151bd0da3a4b85124 · EXPIRED 1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396 · DISPUTE-REFUNDED 73aa5137c0798cc0ecc72aae3871a48a8504c8ac6fb1bd0cb04e6cd332a51785 · BUMP 504e51c3032abe22f621de10e5c73fbda1461fe88fa3089800e29f8a59b9d1d7
 Repository: https://github.com/andrean9/payproof
+Dashboard: https://andrean9.github.io/payproof/
 Run instructions: see README — clone, `cargo test`, then
-`./scripts/demo-testnet.sh` replays the three verdicts on testnet.
+`python3 scripts/agent_e2e.py` replays the agent flow on testnet.
