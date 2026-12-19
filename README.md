@@ -26,7 +26,7 @@ third party can audit it.
 - REFUNDED escrow #2 — tx [`939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e`](https://stellar.expert/explorer/testnet/tx/939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e)
 - EXPIRED escrow #3 — tx [`3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb`](https://stellar.expert/explorer/testnet/tx/3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb)
 - Measured settlement (submit → confirmed): 7.2s
-- Evidence dashboard: `dashboard/index.html` — recomputes the delivered
+- Evidence dashboard: https://andrean9.github.io/payproof/ (source `dashboard/index.html`) — recomputes the delivered
   payload hash in the reader's own browser (self-check badge).
 - Raw evidence: `evidence/testnet.json`
 

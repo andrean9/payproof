@@ -35,6 +35,6 @@ rejection, and invalid-create rejection.
 Built during Stellar Hacks: Full Orbit. Runs on Stellar testnet.
 Contract ID: CBMTY2OWEB6HQLFRUMORGHVRJ5OTMPSE3AM7LQHZYCLC2VQKOZOXYR5T
 Example transactions: DELIVERED 38857aacf1015b3d19c04074be9f1b30d5927ebb2b92589bc63e8d979a2c983b · REFUNDED 939bd231c397e76f874bbae3bb4af516c94a6446c98e906b07dd9716831a2c6e · EXPIRED 3b0d53cbfb91a041b1dfda7b3c46c12da8d49ee79a5fc0c4e1d3eba007888fbb
-Repository: __REPO_URL__
+Repository: https://github.com/andrean9/payproof
 Run instructions: see README — clone, `cargo test`, then
 `./scripts/demo-testnet.sh` replays the three verdicts on testnet.
