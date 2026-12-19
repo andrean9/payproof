@@ -92,7 +92,17 @@ for rel in ("README.md", "SUBMISSION-DRAFT.md", "dashboard/index.html",
 for rel in ("README.md", "dashboard/index.html", "docs/index.html"):
     check(f"sync-{rel}-12.4s", "12.4" in (ROOT / rel).read_text())
 for rel in ("dashboard/index.html", "docs/index.html"):
-    check(f"sync-{rel}-5-escrows", "5 escrows" in (ROOT / rel).read_text())
+    text = (ROOT / rel).read_text()
+    check(f"sync-{rel}-5-escrows", "5 escrows" in text)
+    check(f"sync-{rel}-accounting-4-plus-1",
+          "4 settlements" in text and "1 pending" in text)
+    check(f"sync-{rel}-all-5-tx-present",
+          all(m["tx"] in text for m in mf["escrows"]))
+tmpl = (ROOT / "dashboard/template.html").read_text()
+check("sync-template-no-v1-contract", V1 not in tmpl)
+check("sync-template-no-stale-7.2s", "7.2s" not in tmpl)
+check("sync-template-accounting-placeholders",
+      "__N_SETTLEMENTS__ settlements" in tmpl and "__N_PENDING__ pending" in tmpl)
 
 # --- transactions: status + contract events on v2 --------------------------
 for m in mf["escrows"]:
