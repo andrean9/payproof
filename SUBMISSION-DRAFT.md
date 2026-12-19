@@ -13,7 +13,10 @@ PayProof is a hash-commitment escrow for agent payments on Stellar. Honest
 framing: it enforces the exact commitment both agents signed before funds
 moved; it does not judge data quality.
 
-A seller agent encrypts the payload off-chain and quotes signed terms
+A seller agent encrypts the payload off-chain with a demo XOR
+keystream cipher (not AEAD, not production encryption — chosen so the
+contract can decrypt in a dispute; integrity comes from the hash
+commitments) and quotes signed terms
 on-chain: SHA-256 of plaintext, ciphertext, and key, plus schema id, exact
 payload length, price, deadline, and challenge window. Empty or
 out-of-schema payloads cannot be quoted. The buyer agent locks funds under
@@ -22,7 +25,9 @@ the ciphertext the buyer already holds, so plaintext never touches the
 chain. Wrong key refunds immediately. During the challenge window the
 buyer decrypts off-chain and confirms, stays silent (finalize releases),
 or disputes: the contract itself decrypts and checks plaintext hash and
-schema shape, refunding fraud and releasing honest payloads. Silence past
+schema shape (a basic shape check only: length bounds and edge bytes,
+no parsing, no data-quality judgement), refunding fraud and releasing
+honest payloads. Silence past
 the deadline expires to a refund. Every escrow ends DELIVERED, REFUNDED,
 or EXPIRED, with no trusted middleman.
 

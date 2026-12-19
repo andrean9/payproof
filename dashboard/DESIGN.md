@@ -15,7 +15,7 @@ node field denser toward the vault, hash-locked vault (concentric rings,
 1 XLM core, real SHA-256) as the single focal point, three verdict chips
 orbiting it, headline clamp(52px,7.4vw,104px) with serif-italic green
 "delivered", accounting strip zero-unexplained, 4 measured numbers
-(1 / 3 / 0 / 7.2s), three verdict cards inside the hero. Color is verdict
+(1 / 3 / 0 / 12.4s, v2 evidence), three verdict cards inside the hero. Color is verdict
 semantics only (green/red/amber); glow belongs to the vault lock, nothing
 decorative. Swap-logo test: vault + hash + verdict orbit cannot belong to a
 generic payments page. Below the fold stays editorial light evidence

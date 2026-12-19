@@ -213,13 +213,17 @@
 
   <h2>3. Privacy, validation, TTL — the audit fixes</h2>
   <p><b>Privacy:</b> plaintext never touches the chain. The seller encrypts off-chain
-  and the buyer holds only ciphertext; <span class="mono">deliver</span> reveals just
-  the key, useless without the ciphertext. Only a buyer-chosen dispute publishes
-  ciphertext, trading privacy for a refund.</p>
+  with a demo XOR keystream cipher — <b>not AEAD</b> and not production encryption;
+  it is chosen so the contract itself can decrypt during a dispute, and integrity
+  comes from the hash commitments, not an auth tag. The buyer holds only ciphertext;
+  <span class="mono">deliver</span> reveals just the key, useless without the
+  ciphertext. Only a buyer-chosen dispute publishes ciphertext, trading privacy
+  for a refund.</p>
   <p><b>Validation:</b> quotes carry a schema id and exact payload length; empty or
-  out-of-schema payloads cannot be created. In a dispute the contract itself decrypts
-  and checks plaintext hash + schema shape. Honest limit: PayProof enforces the signed
-  commitment, it does not judge data quality.</p>
+  out-of-schema payloads cannot be created. The schema check is a basic shape check
+  only (length bounds plus edge bytes, no parsing). In a dispute the contract itself
+  decrypts and checks plaintext hash + that basic shape. Honest limit: PayProof
+  enforces the signed commitment, it does not judge data quality.</p>
   <p><b>TTL:</b> every call extends escrow + instance storage past deadline + challenge
   window, <span class="mono">bump</span> re-extends permissionlessly, and archived
   entries auto-restore inside the settlement transaction (protocol 23). All three

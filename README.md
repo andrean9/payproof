@@ -10,12 +10,19 @@ does not judge data quality — no contract can — and it says so plainly.
 
 ## How it works
 
-1. **Quote.** The seller agent encrypts the payload off-chain (XOR
-   keystream, block *i* = SHA-256(key ‖ i_be32)) and sends only the
+1. **Quote.** The seller agent encrypts the payload off-chain with a
+   demo XOR keystream cipher (block *i* = SHA-256(key ‖ i_be32)) —
+   a demo cipher, **not AEAD** and not production encryption; it is
+   chosen so the contract itself can decrypt during a dispute, and
+   integrity comes from the hash commitments below, not an auth tag.
+   Only the
    ciphertext to the buyer agent. `quote` records the signed terms
    on-chain: SHA-256(plaintext), SHA-256(ciphertext), SHA-256(key),
    schema id, exact payload length, price, deadline, challenge window.
-   Empty or out-of-schema payloads cannot be quoted.
+   Empty or out-of-schema payloads cannot be quoted. The schema check
+   is a basic shape check only (length bounds plus first/last byte for
+   JSON objects, no NUL bytes for text reports) — it does not parse
+   the payload or judge data quality.
 2. **Accept.** The buyer agent locks funds under those exact terms.
 3. **Deliver.** The seller reveals the key on-chain. The key alone is
    useless to anyone who does not already hold the ciphertext, so the
@@ -59,7 +66,11 @@ settlement.
 - Measured settlement (submit → confirmed): 12.4s
 - Evidence dashboard: https://andrean9.github.io/payproof/ — recomputes
   the delivered payload hash in the reader's own browser.
-- Raw evidence: `evidence/testnet.json`, `evidence/agent-e2e.log`
+- Raw evidence: `evidence/manifest.json` (single evidence manifest:
+  source commit, contract, WASM hash, 5 escrows = 4 settlements +
+  1 pending, TTL evidence), `evidence/testnet.json`,
+  `evidence/agent-e2e.log`. Re-verify everything against live chain
+  state with `python3 scripts/verify_evidence.py`.
 
 Demo escrows lock 1 testnet XLM each (native asset contract). The
 contract is token-agnostic: any SEP-41 token address works, so a
@@ -106,9 +117,13 @@ forwards JSON-RPC locally; the demo starts it automatically.
 - `bump(id) -> extend_to` — permissionless TTL maintenance.
 - `get(id) -> Escrow`, `count() -> u64` — on-chain receipts.
 
-Schemas: `1` = JSON object 16..=4096 bytes, `2` = text report
-32..=4096 bytes. Deadlines up to 180 days; challenge windows
-60s..24h.
+Schemas (basic shape check only, no parsing): `1` = JSON object
+16..=4096 bytes starting `{` and ending `}`, `2` = text report
+32..=4096 bytes with no NUL byte. Deadlines up to 180 days;
+challenge windows 60s..24h. The demo XOR keystream cipher is not
+AEAD; a production deployment should swap in authenticated
+encryption off-chain and keep the hash commitments as the on-chain
+integrity anchor.
 
 ## Who it is for
 
