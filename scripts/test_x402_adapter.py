@@ -18,23 +18,25 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from x402_adapter import (SellerServer, b64json, check_binding,
-                          request_hash)
+                          commitment_hash, request_hash)
 
+COMMITMENT = commitment_hash("11" * 32, "22" * 32, "33" * 32, 1)
 EXPECTED = {"escrowId": 7, "buyer": "GBUYER", "amount": "10000000",
             "asset": "CTOKEN", "payTo": "GSELLER",
             "contract": "CCONTRACT", "nonce": "nonce-abc",
             "expiresAt": int(time.time()) + 600,
-            "resource": "/data/xlm-price"}
+            "resource": "/data/xlm-price", "method": "GET",
+            "commitmentHash": COMMITMENT}
 
 
 def proof(**over):
     inner = {"escrowId": 7, "acceptTx": "aa" * 32, "buyer": "GBUYER",
              "amount": "10000000", "asset": "CTOKEN",
              "payTo": "GSELLER", "contract": "CCONTRACT",
-             "nonce": "nonce-abc",
+             "nonce": "nonce-abc", "commitmentHash": COMMITMENT,
              "requestHash": request_hash(
                  "/data/xlm-price", 7, "nonce-abc", "10000000",
-                 "CTOKEN", "GSELLER", "CCONTRACT")}
+                 "CTOKEN", "GSELLER", "CCONTRACT", COMMITMENT)}
     inner.update(over)
     return {"x402Version": 2, "payload": inner}
 
@@ -64,6 +66,31 @@ class BindingTest(unittest.TestCase):
     def test_wrong_request_hash_rejected(self):
         ok, _ = check_binding(proof(requestHash="00" * 32), EXPECTED)
         self.assertFalse(ok)
+
+    def test_wrong_commitment_rejected(self):
+        # Even a self-consistent request hash for another payload
+        # commitment must not pass for the commitment being served.
+        other = commitment_hash("44" * 32, "22" * 32, "33" * 32, 1)
+        ok, reason = check_binding(proof(
+            commitmentHash=other,
+            requestHash=request_hash(
+                "/data/xlm-price", 7, "nonce-abc", "10000000",
+                "CTOKEN", "GSELLER", "CCONTRACT", other)), EXPECTED)
+        self.assertFalse(ok)
+        self.assertIn("commitmentHash", reason)
+
+    def test_wrong_schema_commitment_rejected(self):
+        other = commitment_hash("11" * 32, "22" * 32, "33" * 32, 2)
+        ok, _ = check_binding(proof(commitmentHash=other), EXPECTED)
+        self.assertFalse(ok)
+
+    def test_wrong_method_or_resource_hash_rejected(self):
+        for resource, method in [("/data/other", "GET"),
+                                 ("/data/xlm-price", "POST")]:
+            ok, _ = check_binding(proof(requestHash=request_hash(
+                resource, 7, "nonce-abc", "10000000", "CTOKEN",
+                "GSELLER", "CCONTRACT", COMMITMENT, method)), EXPECTED)
+            self.assertFalse(ok)
 
     def test_bad_accept_tx_rejected(self):
         ok, _ = check_binding(proof(acceptTx="not-a-tx"), EXPECTED)

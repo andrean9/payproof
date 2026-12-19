@@ -19,7 +19,8 @@ is the settlement.
 
 Replay hardening (x402 Attack II shape): a payment proof is bound to
 one escrow, one accept tx, one buyer, one amount/asset/payTo, one
-request hash, and one server-issued nonce with expiry, and is
+request hash (method + resource + payload commitment), and one
+server-issued nonce with expiry, and is
 consumed atomically before delivery — the same PAYMENT-SIGNATURE
 presented again (or concurrently) is rejected 409 and deliver runs
 at most once. The HTTP response never carries the sealed payload or
@@ -54,19 +55,36 @@ def unb64json(text):
     return json.loads(base64.b64decode(text).decode())
 
 
+def commitment_hash(payload_hash, ciphertext_hash, key_hash, schema_id):
+    """Hash the exact payload commitment the escrow locks against:
+    plaintext, ciphertext, and key hashes plus the schema id. A
+    payment for one commitment cannot be presented for another
+    payload or schema, even on the same resource."""
+    parts = [payload_hash, ciphertext_hash, key_hash]
+    if not all(TX_RE.match(h or "") for h in parts):
+        raise ValueError("commitment hashes must be 64-char hex")
+    msg = "|".join(["payproof-commitment-v1", *parts, str(schema_id)])
+    return hashlib.sha256(msg.encode()).hexdigest()
+
+
 def request_hash(resource, escrow_id, nonce, amount, asset, pay_to,
-                 contract):
-    """Bind one payment proof to one resource request and its terms."""
-    msg = "|".join(["payproof-x402-v1", resource, str(escrow_id),
-                    nonce, str(amount), asset, pay_to, contract])
+                 contract, commitment, method="GET"):
+    """Bind one payment proof to one resource request, its payment
+    terms, and the exact payload commitment being served."""
+    if not TX_RE.match(commitment or ""):
+        raise ValueError("commitment must be a 64-char hex hash")
+    msg = "|".join(["payproof-x402-v2", method, resource,
+                    str(escrow_id), nonce, str(amount), asset, pay_to,
+                    contract, commitment])
     return hashlib.sha256(msg.encode()).hexdigest()
 
 
 def check_binding(payload, expected):
     """Pure binding check: every field of the payment proof must match
     the terms the server issued. `expected` keys: escrowId, buyer,
-    amount, asset, payTo, contract, nonce, expiresAt, resource.
-    Returns (ok, reason). On-chain state is checked by the caller."""
+    amount, asset, payTo, contract, nonce, expiresAt, resource,
+    commitmentHash, and method (default GET). Returns (ok, reason).
+    On-chain state is checked by the caller."""
     try:
         inner = payload["payload"]
     except (TypeError, KeyError):
@@ -81,6 +99,7 @@ def check_binding(payload, expected):
         ("payTo", expected["payTo"]),
         ("contract", expected["contract"]),
         ("nonce", expected["nonce"]),
+        ("commitmentHash", expected["commitmentHash"]),
     ]
     for field, want in checks:
         got = inner.get(field)
@@ -93,7 +112,9 @@ def check_binding(payload, expected):
     want_hash = request_hash(expected["resource"], expected["escrowId"],
                              expected["nonce"], expected["amount"],
                              expected["asset"], expected["payTo"],
-                             expected["contract"])
+                             expected["contract"],
+                             expected["commitmentHash"],
+                             expected.get("method", "GET"))
     if not hmac.compare_digest(inner.get("requestHash") or "", want_hash):
         return False, "binding mismatch: requestHash"
     if time.time() > expected["expiresAt"]:

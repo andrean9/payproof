@@ -249,7 +249,10 @@
   <p><b>x402:</b> HTTP 402 challenge (<span class="mono">PAYMENT-REQUIRED</span>) →
   escrow accept → <span class="mono">PAYMENT-SIGNATURE</span> retry → server verifies
   the full payment binding (escrow, accept tx, buyer, amount, asset, payTo,
-  contract, request hash, one-time nonce with expiry) against the on-chain
+  contract, commitment hash over payload + ciphertext + key hashes + schema
+  id, request hash over method + resource + commitment, one-time nonce with
+  expiry; a proof for another commitment or schema is rejected) against the
+  on-chain
   escrow record, consumes the proof atomically before delivery — a replayed
   proof is rejected 409, deliver runs at most once — reveals the AEAD key
   on-chain, and returns only the deliver tx with

@@ -33,7 +33,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from payproof_crypto import (aead_decrypt, aead_encrypt,
                              valid_json_price_report)
 from x402_adapter import (SellerServer, b64json, check_binding,
-                          request_hash, unb64json)
+                          commitment_hash, request_hash, unb64json)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
@@ -167,11 +167,14 @@ def main():
         state = {}
         req_nonce = secrets.token_hex(16)
         expires_at = int(time.time()) + 600
+        commitment = commitment_hash(sha(plain), sha(sealed),
+                                     sha(key), 1)
         expected = {"escrowId": qid, "buyer": buyer, "amount": AMOUNT,
                     "asset": TOKEN, "payTo": seller,
                     "contract": contract, "nonce": req_nonce,
-                    "expiresAt": expires_at,
-                    "resource": "/data/xlm-price"}
+                    "expiresAt": expires_at, "method": "GET",
+                    "resource": "/data/xlm-price",
+                    "commitmentHash": commitment}
 
         def requirements():
             return {
@@ -182,12 +185,13 @@ def main():
                     "contract": contract, "quoteId": qid, "schemaId": 1,
                     "payloadHash": sha(plain),
                     "ciphertextHash": sha(sealed),
-                    "keyHash": sha(key), "nonce": nonce.hex(),
+                    "keyHash": sha(key), "commitmentHash": commitment,
+                    "nonce": nonce.hex(),
                     "requestNonce": req_nonce,
                     "expiresAt": expires_at,
                     "requestHash": request_hash(
                         "/data/xlm-price", qid, req_nonce, AMOUNT,
-                        TOKEN, seller, contract),
+                        TOKEN, seller, contract, commitment),
                     "capture": "escrow verdict after AEAD delivery "
                                "verifies; refund on fraud/silence"}},
             }
@@ -217,7 +221,12 @@ def main():
                 and int(esc["deadline"]) > int(time.time())
                 and esc["payload_hash"] == sha(plain)
                 and esc["ciphertext_hash"] == sha(sealed)
-                and esc["key_hash"] == sha(key))
+                and esc["key_hash"] == sha(key)
+                and int(esc["schema_id"]) == 1
+                and commitment_hash(esc["payload_hash"],
+                                    esc["ciphertext_hash"],
+                                    esc["key_hash"],
+                                    int(esc["schema_id"])) == commitment)
             if not terms_ok:
                 log("x402 on-chain escrow terms mismatch")
             return terms_ok
@@ -250,9 +259,11 @@ def main():
                             "buyer": buyer, "amount": AMOUNT,
                             "asset": TOKEN, "payTo": seller,
                             "contract": contract, "nonce": req_nonce,
+                            "commitmentHash": commitment,
                             "requestHash": request_hash(
                                 "/data/xlm-price", qid, req_nonce,
-                                AMOUNT, TOKEN, seller, contract)},
+                                AMOUNT, TOKEN, seller, contract,
+                                commitment)},
             })
             req = urllib.request.Request(
                 url, headers={"PAYMENT-SIGNATURE": sig})

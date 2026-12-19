@@ -34,13 +34,13 @@ extension), buyer locks escrow and retries with PAYMENT-SIGNATURE, server
 verifies the accept transaction and escrow record on-chain, reveals
 the AEAD key on-chain, returns only the deliver tx with
 PAYMENT-RESPONSE, buyer decrypts the ciphertext it already holds,
-validates, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, request hash, and a one-time server nonce with expiry; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (12 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data verifies. Self-verified
+validates, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, commitment hash (payload + ciphertext + key hashes + schema id), request hash over method + resource + commitment, and a one-time server nonce with expiry; a proof for another commitment or schema is rejected; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (15 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data verifies. Self-verified
 on testnet; not a Coinbase facilitator integration.
 
 Storage TTL is managed on state-changing calls (escrow + instance extended
 past deadline + challenge window), `bump` re-extends permissionlessly, and
 archived entries auto-restore inside the settlement transaction
-(protocol 23). Covered by 26 contract tests plus 18 Python AEAD/schema/x402-replay tests.
+(protocol 23). Covered by 26 contract tests plus 21 Python AEAD/schema/x402-replay tests.
 
 Live v3 evidence: 10 escrows = 7 delivered + 2 refunded + 1 expired +
 0 pending — x402 DELIVERED, AEAD-tamper REFUNDED, schema-invalid
