@@ -248,8 +248,13 @@
   <h2>4. x402 adaptor and settlement latency (v3)</h2>
   <p><b>x402:</b> HTTP 402 challenge (<span class="mono">PAYMENT-REQUIRED</span>) →
   escrow accept → <span class="mono">PAYMENT-SIGNATURE</span> retry → server verifies
-  the accept tx on-chain, reveals the AEAD key, returns the sealed payload with
-  <span class="mono">PAYMENT-RESPONSE</span> → buyer decrypts, validates schema,
+  the full payment binding (escrow, accept tx, buyer, amount, asset, payTo,
+  contract, request hash, one-time nonce with expiry) against the on-chain
+  escrow record, consumes the proof atomically before delivery — a replayed
+  proof is rejected 409, deliver runs at most once — reveals the AEAD key
+  on-chain, and returns only the deliver tx with
+  <span class="mono">PAYMENT-RESPONSE</span> (never the sealed payload or key)
+  → buyer decrypts the ciphertext it already holds, validates schema,
   confirms. Funds capture only after delivered data verifies. Self-verified on
   Stellar testnet; not a Coinbase facilitator integration.</p>
   <p><b>Settlement latency:</b> __V3_N__ samples, median __V3_MEDIAN__s,

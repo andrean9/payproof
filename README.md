@@ -47,9 +47,10 @@ v2 header names: `GET /data/xlm-price` → **402** + `PAYMENT-REQUIRED`
 (scheme `exact`, network `stellar:testnet`, amount, asset, payTo, and
 a PayProof escrow extension carrying the signed quote) → buyer locks
 the escrow and retries with `PAYMENT-SIGNATURE` → server verifies the
-accept transaction on-chain, reveals the AEAD key, and returns the
-sealed payload with `PAYMENT-RESPONSE` → buyer decrypts, validates the
-schema, and confirms. Funds capture only after delivered data
+accept transaction and escrow record on-chain, reveals the AEAD
+key on-chain, and returns only the deliver tx with `PAYMENT-RESPONSE`
+→ buyer decrypts the ciphertext it already holds, validates the
+schema, and confirms. Replay hardening: the payment proof is bound to one escrow, accept tx, buyer, amount, asset, payTo, contract, request hash, and a one-time server nonce with expiry; the server verifies the on-chain escrow record (PENDING, exact terms) and consumes the proof atomically before delivery, so a replayed PAYMENT-SIGNATURE is rejected 409 and deliver runs at most once (12 replay/binding tests). The HTTP response carries neither the sealed payload nor the key: the buyer already holds the ciphertext from the quote phase and reads the revealed key on-chain. Funds capture only after delivered data
 verifies; fraud or silence refunds. Honest scope: self-verified on
 Stellar testnet, not a Coinbase facilitator integration.
 
@@ -106,7 +107,7 @@ Stellar CLI, Python 3.
 
 ```sh
 cargo test                                   # 26 contract tests
-python3 -m unittest discover -s scripts -p 'test_*.py'  # AEAD/schema
+python3 -m unittest discover -s scripts -p 'test_*.py'  # 18 AEAD/schema/x402-replay
 stellar contract build
 python3 scripts/agent_e2e_v3.py              # x402 + tamper + schema + latency
 python3 scripts/render-dashboard.py

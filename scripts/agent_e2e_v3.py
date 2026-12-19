@@ -32,7 +32,8 @@ import urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from payproof_crypto import (aead_decrypt, aead_encrypt,
                              valid_json_price_report)
-from x402_adapter import SellerServer, b64json, unb64json
+from x402_adapter import (SellerServer, b64json, check_binding,
+                          request_hash, unb64json)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
@@ -164,6 +165,13 @@ def main():
         sealed = aead_encrypt(key, nonce, plain)
         qid = quote(plain, sealed, key, nonce)
         state = {}
+        req_nonce = secrets.token_hex(16)
+        expires_at = int(time.time()) + 600
+        expected = {"escrowId": qid, "buyer": buyer, "amount": AMOUNT,
+                    "asset": TOKEN, "payTo": seller,
+                    "contract": contract, "nonce": req_nonce,
+                    "expiresAt": expires_at,
+                    "resource": "/data/xlm-price"}
 
         def requirements():
             return {
@@ -175,23 +183,50 @@ def main():
                     "payloadHash": sha(plain),
                     "ciphertextHash": sha(sealed),
                     "keyHash": sha(key), "nonce": nonce.hex(),
+                    "requestNonce": req_nonce,
+                    "expiresAt": expires_at,
+                    "requestHash": request_hash(
+                        "/data/xlm-price", qid, req_nonce, AMOUNT,
+                        TOKEN, seller, contract),
                     "capture": "escrow verdict after AEAD delivery "
                                "verifies; refund on fraud/silence"}},
             }
 
         def verify_payment(payload):
-            inner = payload["payload"]
-            if inner.get("escrowId") != qid:
+            # Full binding first: escrow, buyer, amount, asset, payTo,
+            # contract, nonce, request hash, expiry, accept tx shape.
+            ok, reason = check_binding(payload, expected)
+            if not ok:
+                log(f"x402 binding rejected: {reason}")
                 return False
-            r = rpc("getTransaction", {"hash": inner.get("acceptTx", "")})
+            inner = payload["payload"]
+            r = rpc("getTransaction", {"hash": inner["acceptTx"]})
             state["accept_ledger"] = r.get("ledger")
-            return r.get("status") == "SUCCESS"
+            if r.get("status") != "SUCCESS":
+                return False
+            # On-chain escrow record must match the issued terms and
+            # still be PENDING (funds locked, not yet settled).
+            out, _ = invoke("seller", contract, "get",
+                            "--id", str(qid))
+            esc = json.loads(out)
+            terms_ok = (
+                esc["buyer"] == buyer and esc["seller"] == seller
+                and esc["token"] == TOKEN
+                and str(esc["amount"]) == AMOUNT
+                and esc["status"] == 1  # STATUS_PENDING
+                and int(esc["deadline"]) > int(time.time())
+                and esc["payload_hash"] == sha(plain)
+                and esc["ciphertext_hash"] == sha(sealed)
+                and esc["key_hash"] == sha(key))
+            if not terms_ok:
+                log("x402 on-chain escrow terms mismatch")
+            return terms_ok
 
         def deliver():
             _, tx = invoke("seller", contract, "deliver",
                            "--id", str(qid), "--key", key.hex())
             state["deliver_tx"] = tx
-            return sealed, key.hex(), tx
+            return tx
 
         server = SellerServer(requirements, verify_payment, deliver)
         url = server.start()
@@ -212,7 +247,12 @@ def main():
                 "x402Version": 2,
                 "accepted": requirements(),
                 "payload": {"escrowId": qid, "acceptTx": accept_tx,
-                            "buyer": buyer},
+                            "buyer": buyer, "amount": AMOUNT,
+                            "asset": TOKEN, "payTo": seller,
+                            "contract": contract, "nonce": req_nonce,
+                            "requestHash": request_hash(
+                                "/data/xlm-price", qid, req_nonce,
+                                AMOUNT, TOKEN, seller, contract)},
             })
             req = urllib.request.Request(
                 url, headers={"PAYMENT-SIGNATURE": sig})
@@ -220,10 +260,19 @@ def main():
                 assert resp.status == 200
                 payment_response = unb64json(resp.headers["PAYMENT-RESPONSE"])
                 body = json.loads(resp.read())
-            import base64 as b64
-            sealed_got = b64.b64decode(body["sealedPayload"])
-            opened = aead_decrypt(bytes.fromhex(body["key"]), nonce,
-                                  sealed_got)
+            assert "key" not in body and "sealedPayload" not in body
+            # Replay of the identical proof must be rejected.
+            try:
+                urllib.request.urlopen(req, timeout=30)
+                raise RuntimeError("replay was not rejected")
+            except urllib.error.HTTPError as e:
+                assert e.code == 409, e.code
+                log("x402 replay rejected 409, proof consumed once")
+            # Buyer already holds the sealed payload from the quote
+            # phase; the key is read from the on-chain escrow record.
+            out, _ = invoke("buyer", contract, "get", "--id", str(qid))
+            revealed = json.loads(out)["revealed_key"]
+            opened = aead_decrypt(bytes.fromhex(revealed), nonce, sealed)
             assert opened == plain and valid_json_price_report(opened), opened
             log(f"x402 resource delivered, AEAD+schema ok, "
                 f"payment-response tx={payment_response['transaction']}")
