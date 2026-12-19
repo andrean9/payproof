@@ -1,5 +1,5 @@
 {
-  "accounting": "9 = 7 delivered + 2 refunded + 0 expired + 0 pending",
+  "accounting": "10 = 7 delivered + 2 refunded + 1 expired + 0 pending",
   "cipher": "ChaCha20-Poly1305 AEAD (RFC 8439), AAD payproof-v3",
   "contract_id": "CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM",
   "dashboard": "https://andrean9.github.io/payproof/",
@@ -102,9 +102,21 @@
       "tx": "14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078",
       "verdict": "DELIVERED",
       "via": "agent-latency-sample"
+    },
+    {
+      "accept_tx": "f6e0c53be638581e590dd92f26da00d6997b70239672c907740671fc0337bab7",
+      "event_topic": "expired",
+      "id": 10,
+      "ledger": 6328245,
+      "payload_hash": "f264f2a83b49c9ba8d83f930d0bd36307b5ed892c20a0c9ff47df64bca740b7d",
+      "quote_tx": "16cf41466c1ede6a3d844b2e749e5cd542d85ac34b52efd8b736bc27c6e749c5",
+      "settle_tx": "597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c",
+      "tx": "597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c",
+      "verdict": "EXPIRED",
+      "via": "silence-past-deadline"
     }
   ],
-  "escrows_total": 9,
+  "escrows_total": 10,
   "history_v2": {
     "accounting": "5 = 1 delivered + 2 refunded + 1 expired + 1 pending",
     "cipher": "demo XOR cipher (superseded by v3 ChaCha20-Poly1305 AEAD)",
@@ -169,9 +181,11 @@
     "wasm_sha256": "1cb65ad955ce6f40b748b853eb02943198888e75df546fd3d9392e986a029998"
   },
   "honest_limits": {
+    "crypto": "custom ChaCha20-Poly1305 implementation, RFC 8439 vector + differential tested; NOT independently audited",
     "data_truth": "hash+schema do not prove data truth",
     "market": "no external users yet; no head-to-head benchmark yet",
-    "x402": "self-verified on testnet; not a Coinbase facilitator integration"
+    "schema": "schema checks JSON shape and required fields only; does not prove data truth",
+    "x402": "self-verified on testnet with full payment binding and one-time consumption; NOT a Coinbase facilitator integration"
   },
   "median_seconds": 9.63,
   "network": "stellar-testnet",
@@ -195,13 +209,14 @@
       7.11
     ]
   },
-  "settlements": 9,
+  "settlements": 10,
   "source_commit": "e78d4599279e88e0c6d95743b3cf2e5b4c2a2c5c",
   "tests": "26 cargo tests + 6 python crypto/schema tests (full RFC 8439 AEAD vector + Rust/Python differential vector)",
   "ttl_evidence": {
-    "counter_on_instance": 9,
+    "counter_on_instance": 10,
     "escrow_live_until_ledger": {
       "1": 6447423,
+      "10": 6449187,
       "2": 6447431,
       "3": 6447439,
       "4": 6447447,

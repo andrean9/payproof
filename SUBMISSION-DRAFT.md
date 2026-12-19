@@ -42,17 +42,21 @@ past deadline + challenge window), `bump` re-extends permissionlessly, and
 archived entries auto-restore inside the settlement transaction
 (protocol 23). Covered by 26 contract tests plus 18 Python AEAD/schema/x402-replay tests.
 
-Live v3 evidence: x402 DELIVERED, AEAD-tamper REFUNDED, schema-invalid
-REFUNDED, and 7 settlement samples with median
+Live v3 evidence: 10 escrows = 7 delivered + 2 refunded + 1 expired +
+0 pending — x402 DELIVERED, AEAD-tamper REFUNDED, schema-invalid
+REFUNDED, silence-past-deadline EXPIRED, and 7 settlement samples with median
 9.63s (range 7.11–12.67s,
-confirm submit to confirmed, testnet). Honest limits: no external users
-yet, no head-to-head benchmark yet, hash + schema do not prove data truth.
+confirm submit to confirmed, testnet). Honest limits: x402 self-verified, NOT a Coinbase facilitator
+integration; custom ChaCha20-Poly1305, RFC/differential tested, NOT
+independently audited; schema checks shape/required fields only;
+hash + schema do not prove data truth; no external users yet;
+no head-to-head benchmark yet.
 Token-agnostic (any SEP-41; demo locks testnet XLM).
 
 Built during Stellar Hacks: Full Orbit. Runs on Stellar testnet.
 Contract ID: CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM
 WASM SHA-256: c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c
-Transactions: #1 DELIVERED 227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671 · #2 REFUNDED c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9 · #3 REFUNDED 67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c · #4 DELIVERED d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8 · #5 DELIVERED a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc · #6 DELIVERED 05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2 · #7 DELIVERED 8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9 · #8 DELIVERED 3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447 · #9 DELIVERED 14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078
+Transactions: #1 DELIVERED 227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671 · #2 REFUNDED c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9 · #3 REFUNDED 67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c · #4 DELIVERED d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8 · #5 DELIVERED a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc · #6 DELIVERED 05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2 · #7 DELIVERED 8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9 · #8 DELIVERED 3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447 · #9 DELIVERED 14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078 · #10 EXPIRED 597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c
 Repository: https://github.com/andrean9/payproof
 Dashboard: https://andrean9.github.io/payproof/
 Video: https://youtu.be/5fMfkQdxA80 (v2 demo; v3 evidence is on the dashboard)

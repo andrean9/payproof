@@ -146,9 +146,9 @@
         against it. The payload stays encrypted off-chain — only the key is revealed.
         <b>Delivered as committed: the seller is paid. Fraud, wrong key, or silence:
         the buyer is refunded.</b> No trusted middleman decides.</p>
-        <p class="accounting">Accounting: 9 escrows created =
-          9 settlements (7 delivered +
-          2 refunded + 0 expired)
+        <p class="accounting">Accounting: 10 escrows created =
+          10 settlements (7 delivered +
+          2 refunded + 1 expired)
           + 0 pending. <b>Zero unexplained.</b></p>
         <p class="mono">Contract v3: <a href="https://stellar.expert/explorer/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM">CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM</a></p>
       </div>
@@ -191,20 +191,20 @@
       </article>
       <article class="card expired">
         <h3>EXPIRED</h3>
-        <p>History (v2): deadline passed with no delivery. Anyone triggered the refund.</p>
-        <p class="mono">history v2 escrow #3<br>tx <a href="https://stellar.expert/explorer/testnet/tx/1579bb16cdaf93f78db41c0c8635da2985a71fffd5fc27d510a13acf9b0d3396">1579bb16cdaf…</a></p>
+        <p>v3: deadline passed with no key revealed. Anyone triggered the refund.</p>
+        <p class="mono">v3 escrow #10<br>tx <a href="https://stellar.expert/explorer/testnet/tx/597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c">597e87b33e19…</a></p>
       </article>
     </section>
   </div>
 </header>
 
 <main>
-  <h2>1. v3 escrow ledger — 9 transactions, primary evidence</h2>
+  <h2>1. v3 escrow ledger — 10 transactions, primary evidence</h2>
   <p>Contract v3: <span class="mono"><a href="https://stellar.expert/explorer/testnet/contract/CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM">CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM</a></span><br>
   WASM SHA-256: <span class="mono">c221561395c921226d7dc9e8b2d81657cd7043c1ad5ccbdbe16f66114a5b091c</span></p>
   <table>
     <thead><tr><th>#</th><th>Verdict</th><th>Via</th><th>Settlement tx</th></tr></thead>
-    <tbody><tr><td>1</td><td>DELIVERED</td><td>x402</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671">227c15cc583e…</a></td></tr><tr><td>2</td><td>REFUNDED</td><td>aead-tamper-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9">c7bb05e80a3d…</a></td></tr><tr><td>3</td><td>REFUNDED</td><td>schema-invalid-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c">67608ce1faea…</a></td></tr><tr><td>4</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8">d378ed7b855f…</a></td></tr><tr><td>5</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc">a3c9a49685ba…</a></td></tr><tr><td>6</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2">05326bfe4068…</a></td></tr><tr><td>7</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9">8fa6b9af4528…</a></td></tr><tr><td>8</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447">3d757e23a9c6…</a></td></tr><tr><td>9</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078">14bb9f6dfa1a…</a></td></tr></tbody>
+    <tbody><tr><td>1</td><td>DELIVERED</td><td>x402</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/227c15cc583eacac092adeba15e95733ff707b5c6f2387ebb8e68748f6b5d671">227c15cc583e…</a></td></tr><tr><td>2</td><td>REFUNDED</td><td>aead-tamper-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/c7bb05e80a3dbcb56a3130123c0c5ae6aca9e0306c72387520c32ed3d74465e9">c7bb05e80a3d…</a></td></tr><tr><td>3</td><td>REFUNDED</td><td>schema-invalid-dispute</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/67608ce1faeadf49f63285016a74ac1d75c8f6bb58bdc93fe78cb8cc5e3a1e0c">67608ce1faea…</a></td></tr><tr><td>4</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/d378ed7b855f321ba5d56a8a968a30d0b90c1aa8871fbed042e82f22b90320c8">d378ed7b855f…</a></td></tr><tr><td>5</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/a3c9a49685ba4eb4b74bf0db5fe71a8af22996befd74e61ae824ca72a41ca5cc">a3c9a49685ba…</a></td></tr><tr><td>6</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/05326bfe40680d36c78ca0cc3a3bc93f500f348cbe9cd7a622860bc8df76cce2">05326bfe4068…</a></td></tr><tr><td>7</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9">8fa6b9af4528…</a></td></tr><tr><td>8</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447">3d757e23a9c6…</a></td></tr><tr><td>9</td><td>DELIVERED</td><td>agent-latency-sample</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078">14bb9f6dfa1a…</a></td></tr><tr><td>10</td><td>EXPIRED</td><td>silence-past-deadline</td><td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c">597e87b33e19…</a></td></tr></tbody>
   </table>
 
   <h2>2. Verify it yourself — hash self-check (history v2 sample)</h2>

@@ -88,6 +88,18 @@
       "settle_tx": "14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078",
       "settle_seconds": 7.11,
       "payload_hash": "5355f1e3b8370573da7062a3d07f95661e12ce96b65e8793569fc351643a0f8e"
+    },
+    {
+      "id": 10,
+      "verdict": "EXPIRED",
+      "via": "silence-past-deadline",
+      "settle_tx": "597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c",
+      "tx": "597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c",
+      "event_topic": "expired",
+      "payload_hash": "f264f2a83b49c9ba8d83f930d0bd36307b5ed892c20a0c9ff47df64bca740b7d",
+      "ledger": 6328245,
+      "accept_tx": "f6e0c53be638581e590dd92f26da00d6997b70239672c907740671fc0337bab7",
+      "quote_tx": "16cf41466c1ede6a3d844b2e749e5cd542d85ac34b52efd8b736bc27c6e749c5"
     }
   ],
   "settlement_stats": {

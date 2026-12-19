@@ -76,6 +76,8 @@ restores it inside the settlement transaction. Tests cover all three.
 - v3 #7 DELIVERED (agent-latency-sample) — tx [`8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9`](https://stellar.expert/explorer/testnet/tx/8fa6b9af45284c75a13bfff038c74dfa73b7a7fe93f02a48e689a40efeeb29f9)
 - v3 #8 DELIVERED (agent-latency-sample) — tx [`3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447`](https://stellar.expert/explorer/testnet/tx/3d757e23a9c606b0a20b3db54ee505b694f97d2ef2bcc3c73909abd3de13a447)
 - v3 #9 DELIVERED (agent-latency-sample) — tx [`14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078`](https://stellar.expert/explorer/testnet/tx/14bb9f6dfa1a699eaa8a794dbf30b35ea7742805ce60c0a35f8fbf5a11e60078)
+- v3 #10 EXPIRED (silence-past-deadline) — tx [`597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c`](https://stellar.expert/explorer/testnet/tx/597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c)
+- Accounting: 10 escrows = 7 delivered + 2 refunded + 1 expired + 0 pending
 - Settlement latency: 7 samples, median 9.63s,
   range 7.11–12.67s
   (confirm submit → confirmed via Stellar CLI, testnet)
@@ -95,10 +97,14 @@ superseded by v3 AEAD and the schema parser.
 
 ## Honest limits
 
+- x402 is self-verified on testnet (full payment binding, one-time
+  consumption, replay rejected) — NOT a Coinbase facilitator integration.
+- The ChaCha20-Poly1305 implementation is custom: RFC 8439 vector and
+  Rust/Python differential tested, but NOT independently audited.
+- Schema checks JSON shape and required fields only; hash + schema
+  prove commitment, delivery, and field sanity — not that data is true.
 - No external users yet; market fit is not proven.
 - No head-to-head benchmark against OrbitGuard/Tollbooth yet.
-- Hash + schema prove commitment, delivery, and field sanity — not
-  that the data is true.
 
 ## Run it
 

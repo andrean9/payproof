@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent verifier for PayProof v3 evidence (v2 = labelled history).
 
-Primary identity is v3: manifest contract/WASM/9 escrows/median are
+Primary identity is v3: manifest contract/WASM/10 escrows/median are
 re-checked against live Soroban RPC (tx status + events, contract
 instance executable + counter, WASM code entry, ledger TTL via
 getLedgerEntries) and against dashboard/README/submission sync.
@@ -87,8 +87,8 @@ check("manifest-wasm-v3", mf["wasm_sha256"] == v3ev["wasm_sha256"],
 check("manifest-source-commit-v3",
       mf["source_commit"] == "e78d4599279e88e0c6d95743b3cf2e5b4c2a2c5c")
 check("manifest-accounting-v3",
-      mf["escrows_total"] == 9 and mf["settlements"] == 9
-      and mf["pending"] == 0 and len(mf["escrows"]) == 9,
+      mf["escrows_total"] == 10 and mf["settlements"] == 10
+      and mf["pending"] == 0 and len(mf["escrows"]) == 10,
       mf["accounting"])
 stats = mf["settlement_stats"]
 check("manifest-median-recomputed",
@@ -116,10 +116,10 @@ for rel in ("dashboard/index.html", "docs/index.html"):
     hero = text.split("</header>")[0]
     check(f"hero-{rel}-contract-v3", CONTRACT in hero)
     check(f"hero-{rel}-median-9.63", "9.63s" in hero)
-    check(f"hero-{rel}-9-escrows", "9 escrows" in hero)
+    check(f"hero-{rel}-10-escrows", "10 escrows" in hero)
     check(f"hero-{rel}-no-v2-contract", hist["contract_id"] not in hero)
     check(f"hero-{rel}-no-v2-12.4s", "12.4" not in hero)
-    check(f"sync-{rel}-all-9-v3-tx",
+    check(f"sync-{rel}-all-10-v3-tx",
           all(e["settle_tx"] in text for e in mf["escrows"]))
     check(f"sync-{rel}-history-v2-labelled",
           "History" in text and hist["contract_id"] in text
@@ -131,7 +131,7 @@ for rel in ("README.md", "SUBMISSION-DRAFT.md"):
     text = (ROOT / rel).read_text()
     check(f"sync-{rel}-contract-v3", CONTRACT in text)
     check(f"sync-{rel}-median-9.63", "9.63" in text)
-    check(f"sync-{rel}-all-9-v3-tx",
+    check(f"sync-{rel}-all-10-v3-tx",
           all(e["settle_tx"] in text for e in mf["escrows"]))
     check(f"sync-{rel}-video-v2-demo",
           "youtu.be/5fMfkQdxA80" in text and "v2 demo" in text)
@@ -169,15 +169,15 @@ keys = [
         "contract": CONTRACT,
         "key": {"vec": [{"symbol": "Escrow"}, {"u64": str(i)}]},
         "durability": "persistent"}})
-    for i in range(1, 10)
+    for i in range(1, 11)
 ]
 check("v3-ledger-keys-encoded", all(keys))
 res = rpc("getLedgerEntries", {"keys": keys})
 latest = res.get("latestLedger") or 0
 entries = res.get("entries", [])
-check("v3-ledger-entries-found", len(entries) == 11,
+check("v3-ledger-entries-found", len(entries) == 12,
       f"latest={latest} entries={len(entries)}")
-if len(entries) == 11:
+if len(entries) == 12:
     inst, code, esc_entries = entries[0], entries[1], entries[2:]
     inst_data = xdr_decode("LedgerEntryData", inst["xdr"]).get(
         "contract_data", {})
@@ -189,8 +189,8 @@ if len(entries) == 11:
           str(instance.get("executable"))[:80])
     storage = {i["key"]["vec"][0].get("symbol"): i["val"]
                for i in instance.get("storage", [])}
-    check("v3-instance-counter-9",
-          storage.get("Counter", {}).get("u64") == "9",
+    check("v3-instance-counter-10",
+          storage.get("Counter", {}).get("u64") == "10",
           f"counter={storage.get('Counter')}")
     raw = base64.b64decode(code["xdr"])
     check("v3-wasm-code-entry-on-chain",

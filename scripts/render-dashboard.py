@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render dashboard + docs Pages from evidence/manifest.json.
 
-Manifest primary identity is v3 (contract, 9 escrows, median latency);
+Manifest primary identity is v3 (contract, 10 escrows, median latency);
 history_v2 is rendered only in clearly labelled history sections.
 Refuses to render if manifest and evidence files disagree.
 """
@@ -27,8 +27,8 @@ assert [e["tx"] for e in hist["escrows"]] == \
 esc = mf["escrows"]
 counts = {v: sum(1 for e in esc if e["verdict"] == v)
           for v in ("DELIVERED", "REFUNDED", "EXPIRED", "PENDING")}
-assert mf["escrows_total"] == len(esc) == 9
-assert mf["settlements"] == 9 - counts["PENDING"] == 9
+assert mf["escrows_total"] == len(esc) == 10
+assert mf["settlements"] == 10 - counts["PENDING"] == 10
 assert mf["pending"] == counts["PENDING"] == 0
 stats = mf["settlement_stats"]
 assert stats["n"] == len(stats["samples"]) >= 5
@@ -37,7 +37,7 @@ assert mf["median_seconds"] == stats["median_seconds"] == 9.63
 
 delivered = next(e for e in esc if e["id"] == 1)
 refunded = next(e for e in esc if e["id"] == 2)
-hist_expired = next(e for e in hist_ev["escrows"] if e["status"] == 3)
+hist_expired = next(e for e in esc if e["verdict"] == "EXPIRED")
 sample = hist_ev["escrows"][0]
 
 v3_rows = "".join(
@@ -86,5 +86,5 @@ assert mf["contract_id"] in hero and "9.63" in hero
 assert hist["contract_id"] not in hero and "12.4" not in hero
 for rel in ("dashboard/index.html", "docs/index.html"):
     (root / rel).write_text(html)
-    print(f"rendered {rel} contract={mf['contract_id']} escrows=9 "
-          f"settlements=9 pending=0 median=9.63s")
+    print(f"rendered {rel} contract={mf['contract_id']} escrows=10 "
+          f"settlements=10 pending=0 median=9.63s")

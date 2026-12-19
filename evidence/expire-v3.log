@@ -1,0 +1,72 @@
+$ stellar keys address buyer
+GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar keys address seller
+GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- quote --buyer GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH --seller GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --amount 10000000 --payload_hash f264f2a83b49c9ba8d83f930d0bd36307b5ed892c20a0c9ff47df64bca740b7d --ciphertext_hash cd1c5d259de8fe75722ac4575ffb55664ecd1ae993bca75229b0f96a00f3b6eb --key_hash 841811d3a7a767d44b87170979e5a5bb19377987133e429221c4e2ed6c90a060 --schema_id 1 --payload_len 61 --nonce 1e66071c299cbed14a80f69c --deadline 1797664864 --challenge_secs 600
+10
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 16cf41466c1ede6a3d844b2e749e5cd542d85ac34b52efd8b736bc27c6e749c5
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/16cf41466c1ede6a3d844b2e749e5cd542d85ac34b52efd8b736bc27c6e749c5
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Created (created), id: 10, amount: "10000000"
+
+escrow 10 quoted deadline=1797664864 quote_tx=16cf41466c1ede6a3d844b2e749e5cd542d85ac34b52efd8b736bc27c6e749c5
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account buyer --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- accept --id 10
+10
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f6e0c53be638581e590dd92f26da00d6997b70239672c907740671fc0337bab7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f6e0c53be638581e590dd92f26da00d6997b70239672c907740671fc0337bab7
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"string":"native"}] = {"i128":"10000000"}
+
+escrow 10 accepted accept_tx=f6e0c53be638581e590dd92f26da00d6997b70239672c907740671fc0337bab7; seller stays silent
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- expire --id 10
+3
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM"},{"address":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH"},{"string":"native"}] = {"i128":"10000000"}
+📅 CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM - Success - Event: Expired (expired), id: 10, amount: "10000000"
+
+escrow 10 EXPIRED status=3 expire_tx=597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c
+$ stellar contract invoke --id CCKZYJ3PNPGYZYZF7PIGF3K5S6O2T5K3CCJYAYHDG6DPR6CAPMGQXXJM --source-account seller --rpc-url http://127.0.0.1:8899 --network-passphrase Test SDF Network ; September 2015 -- get --id 10
+{"amount":"10000000","buyer":"GDIDOAXPYYJQZK4SAICFF2C3EUGFE3FUUC6WGZO4FUF6NDUXTE4BMFMH","challenge_secs":600,"ciphertext_hash":"cd1c5d259de8fe75722ac4575ffb55664ecd1ae993bca75229b0f96a00f3b6eb","deadline":1797664864,"key_hash":"841811d3a7a767d44b87170979e5a5bb19377987133e429221c4e2ed6c90a060","nonce":"1e66071c299cbed14a80f69c","payload_hash":"f264f2a83b49c9ba8d83f930d0bd36307b5ed892c20a0c9ff47df64bca740b7d","payload_len":61,"reveal_deadline":0,"revealed_key":null,"schema_id":1,"seller":"GAG2WBLO44AZOVXRJCVQDMYSCM7S7EQWMHCQCZ5GBIOA6KWP4VLWTV2N","status":3,"token":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"}
+⚠️  settings.dotenv_parent_resolution is not set, so .env files are loaded from parent directories. Unless explicitly set, it will default to false in the next major release. Add it to /home/hatch/workspace/payproof/.stellar-config/stellar/config.toml:
+
+  +[settings]
+  +dotenv_parent_resolution = false
+
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+
+{"id": 10, "verdict": "EXPIRED", "via": "silence-past-deadline", "quote_tx": "16cf41466c1ede6a3d844b2e749e5cd542d85ac34b52efd8b736bc27c6e749c5", "accept_tx": "f6e0c53be638581e590dd92f26da00d6997b70239672c907740671fc0337bab7", "settle_tx": "597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c", "tx": "597e87b33e192550b81ea541f2a6fe192b5794008ce6b4e4df02e8252bb9c94c", "event_topic": "expired", "payload_hash": "f264f2a83b49c9ba8d83f930d0bd36307b5ed892c20a0c9ff47df64bca740b7d", "deadline": 1797664864}
